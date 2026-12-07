@@ -425,6 +425,11 @@ bool saveToFilesystemGUI(const QPixmap& capture)
             LumshotDialog::inform(nullptr, QStringLiteral("pasta"),
                                   QStringLiteral("A captura não foi salva"), msg);
         }
+    } else {
+        LumshotDialog::inform(nullptr, QStringLiteral("pasta"),
+                              QStringLiteral("A captura não foi salva"),
+                              QStringLiteral("Não foi possível gravar em %1. %2")
+                                .arg(savePath, file.errorString()));
     }
 
     return okay;

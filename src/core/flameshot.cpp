@@ -81,6 +81,7 @@ void raiseAboveMenuBar(QWidget* widget)
 
 #include <QApplication>
 #include <QBuffer>
+#include <QCursor>
 #include <QDebug>
 #include <QDesktopServices>
 #include <QFile>
@@ -258,6 +259,17 @@ void Flameshot::screen(CaptureRequest req, const int screenNumber)
     QPixmap p;
     QRect geometry;
 
+#ifdef Q_OS_WIN
+    // The Windows grabber covers every monitor and selects none, so the
+    // default is resolved here: the screen under the mouse
+    if (screenNumber < 0) {
+        QScreen* underMouse = QGuiApplication::screenAt(QCursor::pos());
+        const int index = underMouse ? qApp->screens().indexOf(underMouse) : 0;
+        screen(req, qMax(0, index));
+        return;
+    }
+#endif
+
     if (screenNumber < 0) {
         ScreenGrabber grabber;
         p = grabber.grabEntireDesktop(ok);
@@ -340,14 +352,9 @@ void Flameshot::config()
     }
 
     if (m_configWindow == nullptr) {
+        // ConfigWindow places itself: where the user left it, or centered
         m_configWindow = new ConfigWindow();
         m_configWindow->show();
-        // Call show() first, otherwise the correct geometry cannot be fetched
-        // for centering the window on the screen
-        QRect position = m_configWindow->frameGeometry();
-        QScreen* currentScreen = QGuiAppCurrentScreen().currentScreen();
-        position.moveCenter(currentScreen->availableGeometry().center());
-        m_configWindow->move(position.topLeft());
 #if defined(Q_OS_MACOS)
         showDockIcon(m_configWindow);
 #endif

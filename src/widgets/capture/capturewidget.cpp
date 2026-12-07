@@ -838,6 +838,7 @@ void CaptureWidget::pickColor(const QColor& c)
     const bool recolorsObject = m_panel->activeLayerIndex() >= 0;
     setDrawColor(c);
     if (recolorsObject) {
+        pushObjectsStateToUndoStack();
         return;
     }
     // Every tool changes only through "apply to all", never by accident
@@ -1740,6 +1741,9 @@ void CaptureWidget::selectAll()
         const QRect geometry = screen->geometry();
         area = QRect(mapFromGlobal(geometry.topLeft()), geometry.size())
                  .intersected(rect());
+    }
+    if (area.isEmpty()) {
+        area = rect();
     }
     m_selection->show();
     m_selection->setGeometry(area);
