@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Tela de demonstração para gravar prints e animações do README (conteúdo fictício) -->
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; background: #eef1f5; color: #1d2433; overflow: hidden; }
+  header { height: 64px; display: flex; align-items: center; gap: 28px; padding: 0 48px; background: #fff; border-bottom: 1px solid #e1e5ec; }
+  header b { font-size: 20px; letter-spacing: -.3px; }
+  header b i { font-style: normal; color: #2f7d6d; }
+  header nav { display: flex; gap: 22px; color: #5b6475; font-size: 15px; }
+  header .cta { margin-left: auto; background: #1d2433; color: #fff; padding: 8px 16px; border-radius: 8px; font-size: 14px; }
+  main { display: grid; grid-template-columns: 1.35fr 1fr; gap: 32px; padding: 36px 48px; height: calc(100% - 64px); }
+  .hero { position: relative; border-radius: 18px; overflow: hidden; background: #ffd9a8; }
+  .hero svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero .txt { position: absolute; left: 44px; bottom: 40px; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.25); }
+  .hero small { font-size: 15px; letter-spacing: 2px; text-transform: uppercase; opacity: .9; }
+  .hero h1 { margin: 6px 0 10px; font-size: 54px; line-height: 1.05; letter-spacing: -1px; }
+  .hero p { margin: 0; font-size: 18px; max-width: 560px; }
+  aside { display: flex; flex-direction: column; gap: 18px; min-height: 0; }
+  .card { background: #fff; border-radius: 14px; padding: 20px 22px; border: 1px solid #e1e5ec; }
+  .card h3 { margin: 0 0 12px; font-size: 17px; }
+  .day { display: grid; grid-template-columns: 54px 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid #eef1f5; }
+  .day:first-of-type { border-top: 0; }
+  .day .n { width: 54px; height: 54px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; font-size: 19px; color: #fff; }
+  .day b { display: block; font-size: 15.5px; }
+  .day span { color: #5b6475; font-size: 13.5px; }
+  .day em { font-style: normal; font-size: 13px; color: #2f7d6d; background: #e3f3ef; padding: 3px 9px; border-radius: 99px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .stat { background: #f6f8fb; border-radius: 10px; padding: 12px 14px; }
+  .stat b { font-size: 24px; display: block; }
+  .stat span { color: #5b6475; font-size: 13px; }
+  .bars { display: flex; align-items: flex-end; gap: 10px; height: 110px; margin-top: 14px; }
+  .bars div { flex: 1; border-radius: 6px 6px 2px 2px; background: #9cc9bd; }
+  .bars div:nth-child(4) { background: #2f7d6d; }
+  .labels { display: flex; gap: 10px; margin-top: 6px; color: #5b6475; font-size: 12px; }
+  .labels span { flex: 1; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <b>trilha<i>.</i>viagens</b>
+  <nav><span>Roteiros</span><span>Mapas</span><span>Hospedagem</span><span>Diário</span></nav>
+  <span class="cta">Montar roteiro</span>
+</header>
+<main>
+  <section class="hero">
+    <svg viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6a46b"/><stop offset=".55" stop-color="#ffd9a8"/><stop offset="1" stop-color="#ffe9c9"/></linearGradient></defs>
+      <rect width="1000" height="800" fill="url(#sky)"/>
+      <circle cx="700" cy="300" r="90" fill="#fff4dc" opacity=".9"/>
+      <path d="M0 470 L140 360 L260 430 L400 300 L540 420 L660 340 L820 450 L1000 330 L1000 800 L0 800Z" fill="#c9806b" opacity=".55"/>
+      <path d="M0 540 L180 420 L330 510 L470 400 L640 520 L780 430 L1000 540 L1000 800 L0 800Z" fill="#8f5d6b" opacity=".75"/>
+      <path d="M0 620 L160 540 L300 600 L480 500 L650 610 L820 540 L1000 620 L1000 800 L0 800Z" fill="#4e4766"/>
+      <path d="M0 700 L220 640 L420 690 L620 630 L820 690 L1000 650 L1000 800 L0 800Z" fill="#2b2d45"/>
+    </svg>
+    <div class="txt">
+      <small>Roteiro de 5 dias</small>
+      <h1>Serra ao amanhecer</h1>
+      <p>Trilhas curtas, mirantes e cafés de estrada — tudo a menos de 3 horas da cidade.</p>
+    </div>
+  </section>
+  <aside>
+    <div class="card">
+      <h3>Dia a dia</h3>
+      <div class="day"><div class="n" style="background:#e07a5f">1</div><div><b>Chegada e mirante do vale</b><span>Trilha leve · 2,4 km</span></div><em>Fácil</em></div>
+      <div class="day"><div class="n" style="background:#3d85c6">2</div><div><b>Pico da Neblina Baixa</b><span>Subida ao nascer do sol · 6,1 km</span></div><em>Média</em></div>
+      <div class="day"><div class="n" style="background:#81b29a">3</div><div><b>Cachoeiras do Rio Claro</b><span>Banho e piquenique · 4,8 km</span></div><em>Fácil</em></div>
+      <div class="day"><div class="n" style="background:#9b6bc2">4</div><div><b>Travessia das Araucárias</b><span>Dia inteiro · 12 km</span></div><em>Difícil</em></div>
+    </div>
+    <div class="card">
+      <h3>Altitude por dia</h3>
+      <div class="stats">
+        <div class="stat"><b>1.840 m</b><span>ponto mais alto</span></div>
+        <div class="stat"><b>25 km</b><span>de trilha</span></div>
+        <div class="stat"><b>14 °C</b><span>média à noite</span></div>
+      </div>
+      <div class="bars"><div style="height:38%"></div><div style="height:72%"></div><div style="height:52%"></div><div style="height:100%"></div><div style="height:44%"></div></div>
+      <div class="labels"><span>Dia 1</span><span>Dia 2</span><span>Dia 3</span><span>Dia 4</span><span>Dia 5</span></div>
+    </div>
+  </aside>
+</main>
+</body>
+</html>

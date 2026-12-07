@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Fonte do banner do README: render.ps1 gera os PNGs em .github/readme/ -->
+<style>
+  :root { --bg: #17171a; --ink: #ececf0; --muted: #a1a1aa; --line: #ececf0; --tagBg: #ffffff; --tagInk: #111111; --glow: rgba(255,194,26,.07); }
+  .light { --bg: #f5f5f7; --ink: #111111; --muted: #6e6e73; --line: #111111; --tagBg: #111111; --tagInk: #ffffff; --glow: rgba(255,194,26,.16); }
+  html, body { margin: 0; width: 1280px; height: 400px; overflow: hidden; }
+  body { background: radial-gradient(520px 300px at 74% 30%, var(--glow), transparent 70%), var(--bg);
+         font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; display: grid; place-items: center; }
+  .sel { position: relative; padding: 46px 64px; border: 1.5px dashed var(--line); }
+  .h { position: absolute; width: 9px; height: 9px; background: var(--bg); border: 1.5px solid var(--line); }
+  .tl { left: -6px; top: -6px } .tr { right: -6px; top: -6px } .bl { left: -6px; bottom: -6px } .br { right: -6px; bottom: -6px }
+  .tm { left: calc(50% - 6px); top: -6px } .bm { left: calc(50% - 6px); bottom: -6px }
+  .ml { left: -6px; top: calc(50% - 6px) } .mr { right: -6px; top: calc(50% - 6px) }
+  .size { position: absolute; left: -1px; top: -38px; background: var(--tagBg); color: var(--tagInk);
+          font: 600 15px "Segoe UI", sans-serif; padding: 4px 9px; border-radius: 4px; }
+  .row { display: flex; align-items: center; gap: 36px; }
+  .icon { width: 132px; height: 132px; filter: drop-shadow(0 10px 24px rgba(0,0,0,.28)); }
+  .light .icon { filter: drop-shadow(0 10px 24px rgba(0,0,0,.10)); }
+  h1 { margin: 0; color: var(--ink); font-size: 104px; font-weight: 700; letter-spacing: -3px; line-height: 1; }
+  h1 b { color: #ffc21a; }
+  .light h1 b { color: #111111; }
+  p { margin: 12px 0 0 4px; color: var(--muted); font-size: 27px; font-weight: 400; }
+</style>
+</head>
+<body>
+<div class="sel">
+  <span class="size">730 × 245</span>
+  <i class="h tl"></i><i class="h tm"></i><i class="h tr"></i><i class="h ml"></i><i class="h mr"></i><i class="h bl"></i><i class="h bm"></i><i class="h br"></i>
+  <div class="row">
+    <svg class="icon dark-only" viewBox="0 0 128 128"><rect width="128" height="128" rx="22" fill="#111111"/><rect x="0.5" y="0.5" width="127" height="127" rx="21.5" fill="none" stroke="#2e2e33"/><g transform="translate(4 4) scale(1.2)"><path d="M26 18V74H82" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="square"/><rect x="66" y="18" width="16" height="16" rx="3" fill="#ffc21a"/></g></svg>
+    <svg class="icon light-only" viewBox="0 0 128 128"><rect width="128" height="128" rx="22" fill="#ffffff"/><rect x="0.5" y="0.5" width="127" height="127" rx="21.5" fill="none" stroke="#e2e2e2"/><g transform="translate(4 4) scale(1.2)"><path d="M26 18V74H82" fill="none" stroke="#111111" stroke-width="13" stroke-linecap="square"/><rect x="66" y="18" width="16" height="16" rx="3" fill="#111111"/></g></svg>
+    <div>
+      <h1>Lumshot</h1>
+      <p>Captura de tela rápida, leve e bonita.</p>
+    </div>
+  </div>
+</div>
+<script>
+  if (location.search.includes("light")) document.documentElement.className = "light";
+  document.querySelector(document.documentElement.className === "light" ? ".dark-only" : ".light-only").remove();
+</script>
+</body>
+</html>

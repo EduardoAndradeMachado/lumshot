@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Preview do README</title>
+<base href="/">
+<link id="mdcss" rel="stylesheet" href="scripts/readme-preview/vendor/github-markdown-dark.css">
+<style>
+  body { margin: 0; font: 14px -apple-system, "Segoe UI", sans-serif; }
+  body.dark { background: #0d1117; color: #f0f6fc; }
+  body.light { background: #ffffff; color: #1f2328; }
+  .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; align-items: center;
+         padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--bg); }
+  body.dark { --line: #3d444d; --bg: #0d1117; --btn: #212830; }
+  body.light { --line: #d1d9e0; --bg: #ffffff; --btn: #f6f8fa; }
+  .bar span { flex: 1; opacity: .7; }
+  .bar button { font: inherit; color: inherit; background: var(--btn); border: 1px solid var(--line);
+                border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  .bar button.on { outline: 2px solid #ffc21a; }
+  .box { max-width: 880px; margin: 24px auto; border: 1px solid var(--line); border-radius: 6px; }
+  .box h6.head { margin: 0; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+  .markdown-body { padding: 32px; }
+</style>
+</head>
+<body class="dark">
+<div class="bar">
+  <span>Preview local do README.md (atualiza sozinho ao salvar). O GitHub remove scripts e estilos inline; use só HTML simples.</span>
+  <button data-theme="light">Claro</button>
+  <button data-theme="dark">Escuro</button>
+</div>
+<div class="box"><h6 class="head">README</h6><article id="out" class="markdown-body"></article></div>
+<script src="scripts/readme-preview/vendor/marked.umd.js"></script>
+<script>
+  let theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  let lastText = "";
+
+  // <picture> follows the browser's real color scheme; pick the source by the chosen theme instead
+  function applyPictures() {
+    for (const picture of document.querySelectorAll("#out picture")) {
+      const img = picture.querySelector("img");
+      const match = [...picture.querySelectorAll("source")]
+        .find(s => (s.media || "").includes(theme));
+      if (!img.dataset.fallback) img.dataset.fallback = img.getAttribute("src");
+      for (const s of picture.querySelectorAll("source")) s.disabled = true;
+      img.srcset = "";
+      img.src = match ? match.getAttribute("srcset") : img.dataset.fallback;
+    }
+  }
+
+  function setTheme(t) {
+    theme = t;
+    document.body.className = t;
+    document.getElementById("mdcss").href = `scripts/readme-preview/vendor/github-markdown-${t}.css`;
+    for (const b of document.querySelectorAll("[data-theme]")) b.classList.toggle("on", b.dataset.theme === t);
+    applyPictures();
+  }
+
+  async function render() {
+    const text = await (await fetch("README.md", { cache: "no-store" })).text();
+    if (text === lastText) return;
+    lastText = text;
+    document.getElementById("out").innerHTML = marked.parse(text, { gfm: true });
+    applyPictures();
+  }
+
+  for (const b of document.querySelectorAll("[data-theme]")) b.onclick = () => setTheme(b.dataset.theme);
+  setTheme(theme);
+  render();
+  setInterval(render, 1000);
+</script>
+</body>
+</html>
