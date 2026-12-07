@@ -1,24 +1,9 @@
 name: Packaging(Windows)
 
 on:
-  push:
-    branches:
-      - master
-      - fix*
-    paths-ignore:
-      - '*.md'
-      - 'LICENSE'
-      - 'docs/**'
-
-  pull_request:
-    paths-ignore:
-      - '*.md'
-      - 'LICENSE'
-      - 'docs/**'
-      - 'data/translations/*.ts'
-  
+  # Herdado do Flameshot e ainda não adaptado ao Lumshot: só roda à mão
+  # (Actions > Run workflow) até o build desta plataforma ser cuidado.
   workflow_dispatch:
-
 
 env:
   PRODUCT: flameshot

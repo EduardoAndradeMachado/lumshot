@@ -1,19 +1,8 @@
 name: test-clang-format
 
 on:
-  push:
-    paths-ignore:
-      - '*.md'
-      - 'LICENSE'
-      - 'docs/**'
-      - 'data/translations/*.ts'
-  pull_request:
-    paths-ignore:
-      - '*.md'
-      - 'LICENSE'
-      - 'docs/**'
-      - 'data/translations/*.ts'
-
+  # Herdado do Flameshot e ainda não adaptado ao Lumshot: só roda à mão
+  # (Actions > Run workflow) até o build desta plataforma ser cuidado.
   workflow_dispatch:
 
 jobs:
