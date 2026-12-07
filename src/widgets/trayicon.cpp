@@ -10,6 +10,8 @@
 #include <QGuiApplication>
 #include <QMenu>
 #include <QScreen>
+#include <QSettings>
+#include <QStyleHints>
 #include <QTimer>
 #include <QUrl>
 #include <QVersionNumber>
@@ -18,6 +20,81 @@
 #include <QOperatingSystemVersion>
 #endif
 
+namespace {
+// Windows paints the taskbar from SystemUsesLightTheme, which can differ from
+// the apps theme that Qt follows
+bool taskbarIsLight()
+{
+#if defined(Q_OS_WIN)
+    QSettings personalize(
+      QStringLiteral(R"(HKEY_CURRENT_USER\Software\Microsoft\Windows\)"
+                     R"(CurrentVersion\Themes\Personalize)"),
+      QSettings::NativeFormat);
+    return personalize.value(QStringLiteral("SystemUsesLightTheme"), 0).toInt() == 1;
+#else
+    return false;
+#endif
+}
+
+QIcon trayLogo()
+{
+    // On a light taskbar the amber dot disappears, so the mark goes all black
+    return QIcon(taskbarIsLight() ? QStringLiteral(":img/app/lumshot-tray-light.svg")
+                                  : QStringLiteral(":img/app/lumshot-tray-dark.svg"));
+}
+
+// Follows the taskbar theme: white on a light taskbar, dark with the amber
+// capture icon on a dark one
+void styleMenu(QMenu* menu, bool dark)
+{
+    const QString paper = dark ? QStringLiteral("#111111") : QStringLiteral("#ffffff");
+    const QString ink = dark ? QStringLiteral("#ffffff") : QStringLiteral("#111111");
+    const QString border =
+      dark ? QStringLiteral("#2a2a2a") : QStringLiteral("rgba(0, 0, 0, 40)");
+    const QString hover = dark ? QStringLiteral("#262626") : QStringLiteral("#f0f0f0");
+    const QString line = dark ? QStringLiteral("#2a2a2a") : QStringLiteral("#ececec");
+    menu->setStyleSheet(
+      QStringLiteral(
+        "QMenu { background: %1; border: 1px solid %3;"
+        " padding: 5px; color: %2; font-size: 13px; }"
+        "QMenu::item { padding: 6px 22px 6px 32px; border-radius: 5px;"
+        " background: transparent; }"
+        "QMenu::item:selected { background: %4; color: %2; }"
+        "QMenu::item:disabled { color: %2; }"
+        "QMenu::icon { padding-left: 10px; }"
+        "QMenu::separator { height: 1px; background: %5; margin: 4px 6px; }")
+        .arg(paper, ink, border, hover, line));
+}
+
+QIcon menuIcon(const QString& name, bool dark)
+{
+    if (dark) {
+        const QString file =
+          name == QLatin1String("captura") ? QStringLiteral("captura-lum") : name;
+        return QIcon(QStringLiteral(":img/material/white/menu-%1.svg").arg(file));
+    }
+    return QIcon(QStringLiteral(":img/material/black/menu-%1.svg").arg(name));
+}
+
+void applyMenuTheme(QMenu* menu, bool dark)
+{
+    styleMenu(menu, dark);
+    for (QAction* action : menu->actions()) {
+        if (action->property("lumshotHeader").toBool()) {
+            action->setIcon(QIcon(dark ? QStringLiteral(":img/app/lumshot-tray-dark.svg")
+                                       : QStringLiteral(":img/app/lumshot-tray-light.svg")));
+        }
+        const QString icon = action->property("lumshotIcon").toString();
+        if (!icon.isEmpty()) {
+            action->setIcon(menuIcon(icon, dark));
+        }
+        if (action->menu()) {
+            applyMenuTheme(action->menu(), dark);
+        }
+    }
+}
+}
+
 TrayIcon::TrayIcon(QObject* parent)
   : QSystemTrayIcon(parent)
   , m_screenMenu(nullptr)
@@ -25,7 +102,7 @@ TrayIcon::TrayIcon(QObject* parent)
     initMenu();
     initScreenMenu();
 
-    setToolTip(QStringLiteral("Flameshot"));
+    setToolTip(QStringLiteral("Lumshot"));
 #if defined(Q_OS_MACOS)
     // Because of the following issues on MacOS "Catalina":
     // https://bugreports.qt.io/browse/QTBUG-86393
@@ -37,8 +114,17 @@ TrayIcon::TrayIcon(QObject* parent)
 #else
     setContextMenu(m_menu);
 #endif
+#if defined(Q_OS_WIN)
+    QIcon icon = trayLogo();
+    applyMenuTheme(m_menu, !taskbarIsLight());
+    connect(qApp->styleHints(), &QStyleHints::colorSchemeChanged, this, [this]() {
+        setIcon(trayLogo());
+        applyMenuTheme(m_menu, !taskbarIsLight());
+    });
+#else
     QIcon icon =
       QIcon::fromTheme("flameshot-tray", QIcon(GlobalValues::trayIconPath()));
+#endif
 
 #if defined(Q_OS_MACOS)
     if (currentMacOsVersion >= QOperatingSystemVersion::MacOSBigSur) {
@@ -206,6 +292,27 @@ void TrayIcon::initMenu()
     m_menu->addAction(m_infoAction);
     m_menu->addSeparator();
     m_menu->addAction(quitAction);
+
+    auto* header = new QAction(QStringLiteral("Lumshot"), this);
+    header->setProperty("lumshotHeader", true);
+    header->setEnabled(false);
+    QFont headerFont = header->font();
+    headerFont.setBold(true);
+    header->setFont(headerFont);
+    m_menu->insertAction(m_captureAction, header);
+    m_menu->insertSeparator(m_captureAction);
+
+    // Icons and colors are set by applyMenuTheme, which follows the taskbar
+    m_captureAction->setProperty("lumshotIcon", QStringLiteral("captura"));
+    m_launcherAction->setProperty("lumshotIcon", QStringLiteral("lancador"));
+    openSavePathAction->setProperty("lumshotIcon", QStringLiteral("pasta"));
+    configAction->setProperty("lumshotIcon", QStringLiteral("config"));
+    m_infoAction->setProperty("lumshotIcon", QStringLiteral("sobre"));
+    quitAction->setProperty("lumshotIcon", QStringLiteral("sair"));
+    // The underlined access keys of the translations do not fit the card
+    for (QAction* action : m_menu->actions()) {
+        action->setText(action->text().remove('&'));
+    }
 }
 
 void TrayIcon::updateCaptureActionShortcut()
@@ -248,6 +355,7 @@ void TrayIcon::initScreenMenu()
     }
 
     m_screenMenu = new QMenu(tr("Select Screen"));
+    m_screenMenu->menuAction()->setProperty("lumshotIcon", QStringLiteral("monitor"));
 
     QList<QAction*> actions = m_menu->actions();
     int index = actions.indexOf(m_launcherAction);
