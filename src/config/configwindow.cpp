@@ -266,7 +266,7 @@ ConfigWindow::ConfigWindow(QWidget* parent)
 }
 
 namespace {
-// Kept apart from flameshot.ini, which flags unknown keys as errors
+// Kept apart from lumshot.ini, which flags unknown keys as errors
 QSettings savedWindowState()
 {
     return QSettings(QCoreApplication::applicationDirPath() +

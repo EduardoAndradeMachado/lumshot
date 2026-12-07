@@ -43,7 +43,7 @@ static void appendQuotedArg(std::wstring& cmdline, const std::wstring& arg)
 // metacharacters have no effect. When wait is true, the child's stdout is
 // captured and relayed. Returns child's process exit code. If wait==false,
 // returns 0 (child running).
-int CallFlameshot(int argc, wchar_t* argv[], bool wait)
+int CallLumshot(int argc, wchar_t* argv[], bool wait)
 {
     // Full path to lumshot.exe, in the same directory as this executable.
     wchar_t path[MAX_PATH];
@@ -152,11 +152,11 @@ int wmain(int argc, wchar_t* argv[])
     // If args exist, wait and return Lumshot's exit code.
     if (argc == 1) {
         std::cout << "Starting Lumshot in daemon mode" << std::endl;
-        int code = CallFlameshot(argc, argv, false);
+        int code = CallLumshot(argc, argv, false);
         std::cout.flush();
         return code;
     } else {
-        int code = CallFlameshot(argc, argv, true);
+        int code = CallLumshot(argc, argv, true);
         std::cout.flush();
         return code;
     }

@@ -1,11 +1,11 @@
 ---
 
-name: flameshot
-adopt-info: flameshot
+name: lumshot
+adopt-info: lumshot
 base: core18
 summary: Powerful yet simple to use screenshot software
 description: |
-  A powerful open source screenshot and annotation tool for Linux, Flameshot
+  A powerful open source screenshot and annotation tool for Linux, Lumshot
   has a varied set of markup tools available, which include Freehand drawing,
   Lines, Arrows, Boxes, Circles, Highlighting, Blur. Additionally, you can
   customise the color, size and/or thickness of many of these image annotation
@@ -19,16 +19,16 @@ architectures:
 
 
 apps:
-  flameshot:
-    command: flameshot
-    desktop: usr/share/applications/org.flameshot.Flameshot.desktop
+  lumshot:
+    command: lumshot
+    desktop: usr/share/applications/io.github.eduardoandrademachado.Lumshot.desktop
     extensions:
       - kde-neon
     environment:
       DISABLE_WAYLAND: 1
       XDG_DATA_DIRS: $SNAP/share:$XDG_DATA_DIRS
       QT_QPA_PLATFORMTHEME: gtk3
-    slots: [dbus-flameshot]
+    slots: [dbus-lumshot]
     plugs:
       - kde-frameworks-5-plug
       - home
@@ -42,7 +42,7 @@ apps:
       - x11
 
 parts:
-  flameshot:
+  lumshot:
     build-snaps:
       - kde-frameworks-5-core18-sdk
       - kde-frameworks-5-core18
@@ -52,7 +52,7 @@ parts:
       - '-DCMAKE_BUILD_TYPE=RelWithDebInfo'
       - '-DCMAKE_INSTALL_PREFIX=/usr'
       - '-DUSE_LAUNCHER_ABSOLUTE_PATH:BOOL=OFF'
-    source: https://github.com/flameshot-org/flameshot.git
+    source: https://github.com/EduardoAndradeMachado/lumshot.git
     source-type: git
     override-pull: |
       snapcraftctl pull
@@ -63,9 +63,9 @@ parts:
     override-build: |
       snapcraftctl build
       # Correct the Icon path
-      sed -i 's|^Exec=flameshot|Exec=/snap/bin/org.flameshot.Flameshot|' ${SNAPCRAFT_PART_INSTALL}/usr/share/applications/org.flameshot.Flameshot.desktop
-      sed -i 's|^Icon=.*|Icon=${SNAP}/usr/share/icons/hicolor/scalable/apps/org.flameshot.Flameshot.svg|' ${SNAPCRAFT_PART_INSTALL}/usr/share/applications/org.flameshot.Flameshot.desktop
-      sed -i 's/^\(Name\(\[.\+\]\)\?=.*\)$/\1 (Snappy Edition)/g' ${SNAPCRAFT_PART_INSTALL}/usr/share/applications/org.flameshot.Flameshot.desktop
+      sed -i 's|^Exec=lumshot|Exec=/snap/bin/io.github.eduardoandrademachado.Lumshot|' ${SNAPCRAFT_PART_INSTALL}/usr/share/applications/io.github.eduardoandrademachado.Lumshot.desktop
+      sed -i 's|^Icon=.*|Icon=${SNAP}/usr/share/icons/hicolor/scalable/apps/io.github.eduardoandrademachado.Lumshot.svg|' ${SNAPCRAFT_PART_INSTALL}/usr/share/applications/io.github.eduardoandrademachado.Lumshot.desktop
+      sed -i 's/^\(Name\(\[.\+\]\)\?=.*\)$/\1 (Snappy Edition)/g' ${SNAPCRAFT_PART_INSTALL}/usr/share/applications/io.github.eduardoandrademachado.Lumshot.desktop
     build-packages:
       - g++
       - make
@@ -102,7 +102,7 @@ slots:
   # Depending on in which environment we're running we either need
   # to use the system or session DBus so we also need to have one
   # slot for each.
-  dbus-flameshot:
+  dbus-lumshot:
     interface: dbus
     bus: session
-    name: org.flameshot.Flameshot
+    name: io.github.eduardoandrademachado.Lumshot

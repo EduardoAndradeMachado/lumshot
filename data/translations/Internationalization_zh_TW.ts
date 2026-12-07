@@ -150,26 +150,26 @@
     </message>
     <message>
         <location filename="../../src/widgets/capturelauncher.ui" line="94"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_capturelauncher.h" line="186"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_capturelauncher.h" line="186"/>
         <location filename="../../src/widgets/capturelauncher.cpp" line="90"/>
         <source> seconds</source>
         <translation> 秒</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capturelauncher.ui" line="166"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_capturelauncher.h" line="188"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_capturelauncher.h" line="188"/>
         <source>Take new screenshot</source>
         <translation>擷取新的螢幕截圖</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capturelauncher.ui" line="47"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_capturelauncher.h" line="181"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_capturelauncher.h" line="181"/>
         <source>Area:</source>
         <translation>區域：</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capturelauncher.ui" line="14"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_capturelauncher.h" line="179"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_capturelauncher.h" line="179"/>
         <source>Capture Launcher</source>
         <translation>截圖啟動器</translation>
     </message>
@@ -179,25 +179,25 @@
     </message>
     <message>
         <location filename="../../src/widgets/capturelauncher.ui" line="32"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_capturelauncher.h" line="180"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_capturelauncher.h" line="180"/>
         <source>Capture Mode</source>
         <translation>截圖模式</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capturelauncher.ui" line="64"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_capturelauncher.h" line="183"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_capturelauncher.h" line="183"/>
         <source>Delay:</source>
         <translation>延遲：</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capturelauncher.ui" line="71"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_capturelauncher.h" line="184"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_capturelauncher.h" line="184"/>
         <source>Monitor:</source>
         <translation>螢幕：</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capturelauncher.ui" line="87"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_capturelauncher.h" line="185"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_capturelauncher.h" line="185"/>
         <source>WxH+x+y</source>
         <translation>WxH+x+y</translation>
     </message>
@@ -270,13 +270,13 @@
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="777"/>
-        <source>Flameshot has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
-        <translation>Flameshot 已失去焦點。在您點選某處之前，鍵盤快速鍵無法使用。</translation>
+        <source>Lumshot has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
+        <translation>Lumshot 已失去焦點。在您點選某處之前，鍵盤快速鍵無法使用。</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="783"/>
-        <source>Configuration error resolved. Launch `flameshot gui` again to apply it.</source>
-        <translation>設定錯誤已排除。再次啟動 `flameshot gui` 以套用。</translation>
+        <source>Configuration error resolved. Launch `lumshot gui` again to apply it.</source>
+        <translation>設定錯誤已排除。再次啟動 `lumshot gui` 以套用。</translation>
     </message>
     <message>
         <source>Select an area with the mouse, or press Esc to exit.
@@ -580,10 +580,10 @@ Press Space to open the side panel.</source>
     <message>
         <location filename="../../src/config/configresolver.cpp" line="89"/>
         <source>Some keyboard shortcuts have conflicts.
-This will NOT prevent flameshot from starting.
+This will NOT prevent lumshot from starting.
 Please solve them manually in the configuration file.</source>
         <translation>部分鍵盤快速鍵有衝突。
-這不會妨礙 Flameshot 啟動。
+這不會妨礙 Lumshot 啟動。
 請在設定檔中手動排除。</translation>
     </message>
     <message>
@@ -785,42 +785,42 @@ Please solve them manually in the configuration file.</source>
     </message>
 </context>
 <context>
-    <name>Flameshot</name>
+    <name>Lumshot</name>
     <message>
-        <location filename="../../src/core/flameshot.cpp" line="122"/>
+        <location filename="../../src/core/lumshot.cpp" line="122"/>
         <source>Error</source>
         <translation>錯誤</translation>
     </message>
     <message>
-        <location filename="../../src/core/flameshot.cpp" line="122"/>
+        <location filename="../../src/core/lumshot.cpp" line="122"/>
         <source>Unable to close active modal widgets</source>
         <translation>無法關閉正在使用中的小工具</translation>
     </message>
     <message>
-        <location filename="../../src/core/flameshot.cpp" line="441"/>
+        <location filename="../../src/core/lumshot.cpp" line="441"/>
         <source>URL copied to clipboard.</source>
         <translation>網址已複製到剪貼簿。</translation>
     </message>
 </context>
 <context>
-    <name>FlameshotDaemon</name>
+    <name>LumshotDaemon</name>
     <message>
         <source>New version %1 is available</source>
         <translation type="vanished">已有新版本 %1 可使用</translation>
     </message>
     <message>
-        <location filename="../../src/core/flameshotdaemon.cpp" line="272"/>
-        <location filename="../../src/core/flameshotdaemon.cpp" line="436"/>
+        <location filename="../../src/core/lumshotdaemon.cpp" line="272"/>
+        <location filename="../../src/core/lumshotdaemon.cpp" line="436"/>
         <source>You have the latest version</source>
         <translation>您已安裝最新版本</translation>
     </message>
     <message>
-        <location filename="../../src/core/flameshotdaemon.cpp" line="445"/>
+        <location filename="../../src/core/lumshotdaemon.cpp" line="445"/>
         <source>Failed to get information about the latest version.</source>
         <translation>無法取得最新版本的資訊。</translation>
     </message>
     <message>
-        <location filename="../../src/core/flameshotdaemon.cpp" line="468"/>
+        <location filename="../../src/core/lumshotdaemon.cpp" line="468"/>
         <source>Unable to connect via DBus</source>
         <translation>無法透過 DBus 進行連線</translation>
     </message>
@@ -993,8 +993,8 @@ Please solve them manually in the configuration file.</source>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="411"/>
-        <source>Allow multiple flameshot GUI instances simultaneously</source>
-        <translation>允許同時執行多個 flameshot GUI 程式</translation>
+        <source>Allow multiple lumshot GUI instances simultaneously</source>
+        <translation>允許同時執行多個 lumshot GUI 程式</translation>
     </message>
     <message>
         <source>Automatically close daemon when it is not needed</source>
@@ -1005,8 +1005,8 @@ Please solve them manually in the configuration file.</source>
         <translation type="vanished">開機自動啟動</translation>
     </message>
     <message>
-        <source>Launch Flameshot</source>
-        <translation type="vanished">啟動 Flameshot</translation>
+        <source>Launch Lumshot</source>
+        <translation type="vanished">啟動 Lumshot</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="448"/>
@@ -1088,12 +1088,12 @@ Please solve them manually in the configuration file.</source>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="412"/>
-        <source>This allows you to take screenshots of Flameshot itself for example</source>
-        <translation>例如，這允許您對 Flameshot 本身進行截圖</translation>
+        <source>This allows you to take screenshots of Lumshot itself for example</source>
+        <translation>例如，這允許您對 Lumshot 本身進行截圖</translation>
     </message>
     <message>
-        <source>Launch Flameshot daemon when computer is booted</source>
-        <translation type="vanished">電腦開機時啟動 Flameshot 常駐程式</translation>
+        <source>Launch Lumshot daemon when computer is booted</source>
+        <translation type="vanished">電腦開機時啟動 Lumshot 常駐程式</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="451"/>
@@ -1135,8 +1135,8 @@ Please solve them manually in the configuration file.</source>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="437"/>
-        <source>Launch Flameshot daemon (background process) when computer is booted</source>
-        <translation>電腦開機時啟動 Flameshot 常駐程式（背景處理程序）</translation>
+        <source>Launch Lumshot daemon (background process) when computer is booted</source>
+        <translation>電腦開機時啟動 Lumshot 常駐程式（背景處理程序）</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="462"/>
@@ -1592,49 +1592,49 @@ Please solve them manually in the configuration file.</source>
     <name>InfoWindow</name>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="14"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="116"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_infowindow.h" line="116"/>
         <source>About</source>
         <translation>關於</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="26"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="117"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_infowindow.h" line="117"/>
         <source>Icon</source>
         <translation>圖示</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="43"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="118"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_infowindow.h" line="118"/>
         <source>License</source>
         <translation>授權</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="56"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="119"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_infowindow.h" line="119"/>
         <source>GPLv3+</source>
         <translation>GPLv3+</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="89"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="120"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_infowindow.h" line="120"/>
         <source>Version</source>
         <translation>版本</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="102"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="121"/>
-        <source>Flameshot v</source>
-        <translation>Flameshot v</translation>
+        <location filename="../../build/src/lumshot_autogen/include/ui_infowindow.h" line="121"/>
+        <source>Lumshot v</source>
+        <translation>Lumshot v</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="115"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="122"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_infowindow.h" line="122"/>
         <source>OS Info</source>
         <translation>作業系統資訊</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="128"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="123"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_infowindow.h" line="123"/>
         <source>Copy Info</source>
         <translation>複製資訊</translation>
     </message>
@@ -2158,12 +2158,12 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <translation>無法寫入</translation>
     </message>
     <message>
-        <location filename="../../src/core/flameshot.cpp" line="168"/>
+        <location filename="../../src/core/lumshot.cpp" line="168"/>
         <source>Requested screen exceeds screen count</source>
         <translation>請求的螢幕超過螢幕數量</translation>
     </message>
     <message>
-        <location filename="../../src/core/flameshot.cpp" line="418"/>
+        <location filename="../../src/core/lumshot.cpp" line="418"/>
         <source>Full screen screenshot pinned to screen</source>
         <translation>全螢幕截圖已釘選到螢幕上</translation>
     </message>
@@ -2206,8 +2206,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/cli/commandlineparser.cpp" line="334"/>
-        <source>Per default runs Flameshot in the background and adds a tray icon for configuration.</source>
-        <translation>預設情況下，Flameshot 在背景中執行並新增一個工具列圖示以進行設定。</translation>
+        <source>Per default runs Lumshot in the background and adds a tray icon for configuration.</source>
+        <translation>預設情況下，Lumshot 在背景中執行並新增一個工具列圖示以進行設定。</translation>
     </message>
     <message>
         <location filename="../../src/widgets/trayicon.cpp" line="83"/>
@@ -2525,8 +2525,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     <message>
         <location filename="../../src/config/setshortcutwidget.cpp" line="50"/>
         <location filename="../../src/config/setshortcutwidget.cpp" line="55"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>必須重新啟動 Flameshot 以使變更生效。</translation>
+        <source>Lumshot must be restarted for changes to take effect.</source>
+        <translation>必須重新啟動 Lumshot 以使變更生效。</translation>
     </message>
 </context>
 <context>
@@ -2648,13 +2648,13 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="268"/>
-        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Flameshot can use the &apos;Print Screen&apos; key?</source>
-        <translation>Windows 似乎會在按下「Print Screen」鍵時強制開啟其內建的截圖工具。您是否要停用此行為，以便 Flameshot 可以使用「Print Screen」鍵？</translation>
+        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Lumshot can use the &apos;Print Screen&apos; key?</source>
+        <translation>Windows 似乎會在按下「Print Screen」鍵時強制開啟其內建的截圖工具。您是否要停用此行為，以便 Lumshot 可以使用「Print Screen」鍵？</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="273"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>必須重新啟動 Flameshot 以使變更生效。</translation>
+        <source>Lumshot must be restarted for changes to take effect.</source>
+        <translation>必須重新啟動 Lumshot 以使變更生效。</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="278"/>
@@ -2670,19 +2670,19 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="317"/>
-        <source>Register Flameshot as MS-SCREENCLIP application (administrator privileges required)</source>
-        <translation>將 Flameshot 註冊為 MS-SCREENCLIP 應用程式（需要系統管理員權限）</translation>
+        <source>Register Lumshot as MS-SCREENCLIP application (administrator privileges required)</source>
+        <translation>將 Lumshot 註冊為 MS-SCREENCLIP 應用程式（需要系統管理員權限）</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="321"/>
-        <source>After registering, you can select Flameshot as the default screenshot application in Windows Settings.</source>
-        <translation>註冊後，您可以在 Windows 設定中將 Flameshot 選為預設的截圖應用程式。</translation>
+        <source>After registering, you can select Lumshot as the default screenshot application in Windows Settings.</source>
+        <translation>註冊後，您可以在 Windows 設定中將 Lumshot 選為預設的截圖應用程式。</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="334"/>
         <location filename="../../src/config/shortcutswidget.cpp" line="344"/>
-        <source>You may start Flameshot as administrator ONCE and try again!</source>
-        <translation>您可以以系統管理員身分啟動 Flameshot 一次，然後再試一次！</translation>
+        <source>You may start Lumshot as administrator ONCE and try again!</source>
+        <translation>您可以以系統管理員身分啟動 Lumshot 一次，然後再試一次！</translation>
     </message>
     <message>
         <source>Delete current tool</source>
@@ -2872,8 +2872,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/utils/systemnotification.cpp" line="51"/>
-        <source>Flameshot Info</source>
-        <translation>Flameshot 資訊</translation>
+        <source>Lumshot Info</source>
+        <translation>Lumshot 資訊</translation>
     </message>
 </context>
 <context>
@@ -3044,8 +3044,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     <name>UpdateNotificationWidget</name>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="71"/>
-        <source>New Flameshot version %1 is available</source>
-        <translation>Flameshot 有新版本 %1 可供使用</translation>
+        <source>New Lumshot version %1 is available</source>
+        <translation>Lumshot 有新版本 %1 可供使用</translation>
     </message>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="129"/>
@@ -3161,8 +3161,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/visualseditor.cpp" line="142"/>
-        <source>Flameshot must be restarted to apply these changes!</source>
-        <translation>必須重新啟動 Flameshot 以套用這些變更！</translation>
+        <source>Lumshot must be restarted to apply these changes!</source>
+        <translation>必須重新啟動 Lumshot 以套用這些變更！</translation>
     </message>
 </context>
 <context>

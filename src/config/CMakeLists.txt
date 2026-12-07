@@ -1,5 +1,5 @@
 target_sources(
-  flameshot
+  lumshot
   PRIVATE buttonlistview.cpp
           cacheutils.cpp
           clickablelabel.cpp

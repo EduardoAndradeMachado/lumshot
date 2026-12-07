@@ -53,7 +53,7 @@ prime/
 stage/
 *.snap
 .snapcraft/
-flameshot*.tar.bz2
+lumshot*.tar.bz2
 
 .vscode/
 build/

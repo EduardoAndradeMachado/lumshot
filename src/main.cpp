@@ -13,8 +13,8 @@
 #include "config/cacheutils.h"
 #include "config/styleoverride.h"
 #include "core/capturerequest.h"
-#include "core/flameshot.h"
-#include "core/flameshotdaemon.h"
+#include "core/lumshot.h"
+#include "core/lumshotdaemon.h"
 #include "utils/abstractlogger.h"
 #include "utils/confighandler.h"
 #include "utils/filenamehandler.h"
@@ -22,7 +22,7 @@
 #include "utils/valuehandler.h"
 
 #if !(defined(Q_OS_MACOS) || defined(Q_OS_WIN))
-#include "core/flameshotdbusadapter.h"
+#include "core/lumshotdbusadapter.h"
 #include <QDBusConnection>
 #include <QDBusMessage>
 #endif
@@ -66,22 +66,22 @@ static int setup_unix_signal_handlers()
 
 int requestCaptureAndWait(const CaptureRequest& req)
 {
-    Flameshot* flameshot = Flameshot::instance();
-    flameshot->requestCapture(req);
-    QObject::connect(flameshot, &Flameshot::captureTaken, [&](const QPixmap&) {
+    Lumshot* lumshot = Lumshot::instance();
+    lumshot->requestCapture(req);
+    QObject::connect(lumshot, &Lumshot::captureTaken, [&](const QPixmap&) {
 #if defined(Q_OS_MACOS)
         // Only useful on MacOS because each instance hosts its own widgets
-        if (!FlameshotDaemon::isThisInstanceHostingWidgets()) {
+        if (!LumshotDaemon::isThisInstanceHostingWidgets()) {
             qApp->exit(0);
         }
 #else
         // if this instance is not daemon, make sure it exit after caputre finish
-        if (FlameshotDaemon::instance() == nullptr && !Flameshot::instance()->haveExternalWidget()) {
+        if (LumshotDaemon::instance() == nullptr && !Lumshot::instance()->haveExternalWidget()) {
             qApp->exit(E_OK);
         }
 #endif
     });
-    QObject::connect(flameshot, &Flameshot::captureFailed, []() {
+    QObject::connect(lumshot, &Lumshot::captureFailed, []() {
         AbstractLogger::Target logTarget = static_cast<AbstractLogger::Target>(
           ConfigHandler().showAbortNotification()
             ? AbstractLogger::Target::Default
@@ -150,11 +150,11 @@ void configureTranslation(QTranslator& translator, QTranslator& qtTranslator)
         if (ConfigHandler().uiLanguage() == QStringLiteral("auto")) {
             QLocale l;
             qWarning() << QStringLiteral(
-                            "No Flameshot translation found for %1")
+                            "No Lumshot translation found for %1")
                             .arg(l.uiLanguages().join(", "));
         } else {
             qWarning() << QStringLiteral(
-                            "No Flameshot translation found for %1")
+                            "No Lumshot translation found for %1")
                             .arg(ConfigHandler().uiLanguage());
         }
     }
@@ -228,7 +228,7 @@ int main(int argc, char* argv[])
     QCoreApplication::setOrganizationName(QStringLiteral("lumshot"));
     QNetworkProxyFactory::setUseSystemConfiguration(true);
 
-    // no arguments, just launch Flameshot
+    // no arguments, just launch Lumshot
     if (argc == 1) {
         QApplication app(argc, argv);
         configureTranslation(translator, qtTranslator);
@@ -248,8 +248,8 @@ int main(int argc, char* argv[])
 #endif
 
         configureApp(true, translator, qtTranslator);
-        auto c = Flameshot::instance();
-        FlameshotDaemon::start();
+        auto c = Lumshot::instance();
+        LumshotDaemon::start();
 
 #if defined(USE_KDSINGLEAPPLICATION) &&                                        \
   (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
@@ -257,20 +257,20 @@ int main(int argc, char* argv[])
             QObject::connect(
               &kdsa,
               &KDSingleApplication::messageReceived,
-              FlameshotDaemon::instance(),
-              &FlameshotDaemon::messageReceivedFromSecondaryInstance);
+              LumshotDaemon::instance(),
+              &LumshotDaemon::messageReceivedFromSecondaryInstance);
         }
 #endif
 
 #if !(defined(Q_OS_MACOS) || defined(Q_OS_WIN))
-        new FlameshotDBusAdapter(c);
+        new LumshotDBusAdapter(c);
         QDBusConnection dbus = QDBusConnection::sessionBus();
         if (!dbus.isConnected()) {
             AbstractLogger::error()
               << QObject::tr("Unable to connect via DBus");
         }
         dbus.registerObject(QStringLiteral("/"), c);
-        dbus.registerService(QStringLiteral("org.flameshot.Flameshot"));
+        dbus.registerService(QStringLiteral("io.github.eduardoandrademachado.Lumshot"));
 #endif
         return qApp->exec();
     }
@@ -475,17 +475,17 @@ int main(int argc, char* argv[])
 
     // PROCESS DATA
     //--------------
-    Flameshot::setOrigin(Flameshot::CLI);
+    Lumshot::setOrigin(Lumshot::CLI);
     if (parser.isSet(helpOption) || parser.isSet(versionOption)) {
     } else if (parser.isSet(launcherArgument)) { // LAUNCHER
         reinitializeAsQApplication(argc, argv, translator, qtTranslator);
-        Flameshot* flameshot = Flameshot::instance();
-        flameshot->launcher();
+        Lumshot* lumshot = Lumshot::instance();
+        lumshot->launcher();
         qApp->exec();
     } else if (parser.isSet(guiArgument)) { // GUI
         reinitializeAsQApplication(argc, argv, translator, qtTranslator);
 
-        // Prevent multiple instances of 'flameshot gui' from running if not
+        // Prevent multiple instances of 'lumshot gui' from running if not
         // configured to do so.
         if (!ConfigHandler().allowMultipleGuiInstances()) {
             auto* mutex = guiMutexLock();
@@ -658,7 +658,7 @@ int main(int argc, char* argv[])
             reinitializeAsQApplication(argc, argv, translator, qtTranslator);
             QObject::connect(
               qApp, &QApplication::lastWindowClosed, qApp, &QApplication::quit);
-            Flameshot::instance()->config();
+            Lumshot::instance()->config();
             qApp->exec();
         } else {
             ConfigHandler config;

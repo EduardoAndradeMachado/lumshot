@@ -66,8 +66,8 @@
             kdePackages.kguiaddons
           ];
 
-          flameshot = pkgs.stdenv.mkDerivation {
-            pname = "flameshot";
+          lumshot = pkgs.stdenv.mkDerivation {
+            pname = "lumshot";
             version = "dev";
 
             src = ./.;
@@ -94,31 +94,31 @@
             dontWrapQtApps = true;
 
             postFixup = ''
-              wrapProgram $out/bin/flameshot \
+              wrapProgram $out/bin/lumshot \
                 ${lib.optionalString enableWlrSupport "--prefix PATH : ${lib.makeBinPath [ pkgs.grim ]}"} \
                 ''${qtWrapperArgs[@]}
             '';
 
             meta = {
               description = "Powerful yet simple to use screenshot software";
-              homepage = "https://github.com/flameshot-org/flameshot";
+              homepage = "https://github.com/EduardoAndradeMachado/lumshot";
               license = pkgs.lib.licenses.gpl3Only;
               maintainers = [ "flameshot-org" ];
               platforms = pkgs.lib.platforms.unix ++ pkgs.lib.platforms.darwin;
-              mainProgram = "flameshot";
+              mainProgram = "lumshot";
             };
           };
         in
         {
           packages = {
-            default = flameshot;
-            inherit flameshot;
+            default = lumshot;
+            inherit lumshot;
           };
 
           devShells.default = pkgs.mkShell {
-            name = "flameshot-dev";
+            name = "lumshot-dev";
 
-            inputsFrom = [ flameshot ];
+            inputsFrom = [ lumshot ];
 
             buildInputs = with pkgs; [
               gdb

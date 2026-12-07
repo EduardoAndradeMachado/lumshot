@@ -3,7 +3,7 @@ add_subdirectory(capture)
 
 # Required to generate MOC
 target_sources(
-        flameshot
+        lumshot
         PRIVATE
         capturelauncher.ui
 
@@ -23,7 +23,7 @@ target_sources(
 
 if (ENABLE_IMGUR)
 target_sources(
-    flameshot
+    lumshot
     PRIVATE
         uploadhistory.ui
         uploadlineitem.ui
@@ -34,7 +34,7 @@ target_sources(
 endif()
 
 target_sources(
-        flameshot
+        lumshot
         PRIVATE
         capturelauncher.cpp
         lumshotdialog.cpp
@@ -51,7 +51,7 @@ target_sources(
 
 if (ENABLE_IMGUR)
 target_sources(
-    flameshot
+    lumshot
     PRIVATE
         uploadhistory.cpp
         uploadlineitem.cpp
@@ -61,7 +61,7 @@ endif()
 
 if (NOT DISABLE_UPDATE_CHECKER)
     target_sources(
-            flameshot
+            lumshot
             PRIVATE
             updatenotificationwidget.h
             updatenotificationwidget.cpp

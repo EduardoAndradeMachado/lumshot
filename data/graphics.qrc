@@ -1,9 +1,11 @@
 <RCC>
     <qresource prefix="/">
-        <file>img/app/org.flameshot.Flameshot.svg</file>
-        <file>img/app/flameshot.svg</file>
         <file>img/app/lumshot.svg</file>
         <file>img/app/lumshot.png</file>
+        <file>img/app/lumshot.monochrome.svg</file>
+        <file>img/app/lumshot.monochrome.png</file>
+        <file>img/app/lumshot.mask.svg</file>
+        <file>img/app/lumshot.mask.png</file>
         <file>img/app/lumshot-tray-dark.svg</file>
         <file>img/app/lumshot-tray-light.svg</file>
         <file>img/material/black/menu-captura.svg</file>
@@ -27,12 +29,6 @@
         <file>img/material/white/menu-sair.svg</file>
         <file>img/material/white/menu-monitor.svg</file>
         <file>img/material/white/menu-captura-lum.svg</file>
-        <file>img/app/org.flameshot.Flameshot.png</file>
-        <file>img/app/flameshot.png</file>
-        <file>img/app/flameshot.mask.png</file>
-        <file>img/app/flameshot.mask.svg</file>
-        <file>img/app/flameshot.monochrome.png</file>
-        <file>img/app/flameshot.monochrome.svg</file>
         <file>img/app/keyboard.svg</file>
         <file>img/material/black/accept.svg</file>
         <file>img/material/black/arrow-bottom-left.svg</file>

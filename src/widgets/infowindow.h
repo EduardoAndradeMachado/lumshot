@@ -5,7 +5,7 @@
 
 #include <QWidget>
 
-// About Lumshot: version, system, license and the credit to Flameshot, which
+// About Lumshot: version, system, license and the credit to Lumshot, which
 // the GPL asks to keep visible
 class InfoWindow : public QWidget
 {

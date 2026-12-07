@@ -1,14 +1,14 @@
 cmake_minimum_required(VERSION 3.22)
 # cmake_policy(SET CMP0076 OLD)
 
-set(FLAMESHOT_VERSION 15.0.0)
+set(LUMSHOT_VERSION 15.0.0)
 
-# Flameshot-org
-set(GIT_API_URL "https://api.github.com/repos/flameshot-org/flameshot/releases/latest")
+# Lumshot-org
+set(GIT_API_URL "https://api.github.com/repos/EduardoAndradeMachado/lumshot/releases/latest")
 
 project(
-  flameshot
-  VERSION ${FLAMESHOT_VERSION}
+  lumshot
+  VERSION ${LUMSHOT_VERSION}
   LANGUAGES CXX)
 set(PROJECT_NAME_CAPITALIZED "Lumshot")
 
@@ -16,7 +16,7 @@ include(FetchContent)
 #Must be set before fetching external content!
 #QT_DEFAULT_MAJOR_VERSION used by QHotkey
 set(QT_DEFAULT_MAJOR_VERSION 6 CACHE STRING "")
-#QT_VERSION_MAJOR used by Flameshot and QtColorWidgets
+#QT_VERSION_MAJOR used by Lumshot and QtColorWidgets
 set(QT_VERSION_MAJOR 6 CACHE STRING "")
 #BUILD_SHARED_LIBS used by QHotkey and QtColorWidgets
 option(BUILD_SHARED_LIBS OFF)
@@ -67,11 +67,11 @@ set(DEFAULT_USE_PORTABLE_CONFIG FALSE)
 if(WIN32)
   set(DEFAULT_USE_PORTABLE_CONFIG TRUE)
   # For Windows RC file.
-  add_definitions(-DFLAMESHOT_VERSION_MAJOR=${CMAKE_PROJECT_VERSION_MAJOR})
-  add_definitions(-DFLAMESHOT_VERSION_MINOR=${CMAKE_PROJECT_VERSION_MINOR})
-  add_definitions(-DFLAMESHOT_VERSION_BUGFIX=${CMAKE_PROJECT_VERSION_PATCH})
-  add_definitions(-DFLAMESHOT_VERSION_BUILD=1)
-  add_definitions(-DFLAMESHOT_VERSION_STRING="${PROJECT_VERSION}")
+  add_definitions(-DLUMSHOT_VERSION_MAJOR=${CMAKE_PROJECT_VERSION_MAJOR})
+  add_definitions(-DLUMSHOT_VERSION_MINOR=${CMAKE_PROJECT_VERSION_MINOR})
+  add_definitions(-DLUMSHOT_VERSION_BUGFIX=${CMAKE_PROJECT_VERSION_PATCH})
+  add_definitions(-DLUMSHOT_VERSION_BUILD=1)
+  add_definitions(-DLUMSHOT_VERSION_STRING="${PROJECT_VERSION}")
 elseif(APPLE)
   set(Qt6_DIR "$(brew --prefix qt6)/lib/cmake/Qt6/" CACHE PATH "directory where Qt6Config.cmake exists.")
 endif()
@@ -82,7 +82,7 @@ if(USE_PORTABLE_CONFIG)
 add_compile_definitions(USE_PORTABLE_CONFIG)
 endif()
 
-option(FLAMESHOT_DEBUG_CAPTURE "Enable mode to make debugging easier" OFF)
+option(LUMSHOT_DEBUG_CAPTURE "Enable mode to make debugging easier" OFF)
 option(USE_MONOCHROME_ICON "Build using monochrome icon as default" OFF)
 option(GENERATE_TS "Regenerate translation source files" OFF)
 option(USE_KDSINGLEAPPLICATION "Use KDSingleApplication library" ON)
@@ -198,8 +198,8 @@ if(WIN32)
     set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_SOURCE_DIR}/packaging/win-installer/LICENSE/GPL-3.0.txt")
     set(CPACK_RESOURCE_FILE_README "${CMAKE_SOURCE_DIR}/README.md")
 
-    # Lumshot's own: Flameshot's GUID would make this installer replace an
-    # installed Flameshot
+    # Lumshot's own: Lumshot's GUID would make this installer replace an
+    # installed Lumshot
     set(CPACK_WIX_UPGRADE_GUID "693E349F-53E8-45CA-A3A1-3D10D656FBB9")
   endif()
 elseif(APPLE)

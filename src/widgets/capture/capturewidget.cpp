@@ -13,7 +13,7 @@
 #include "widgets/lumshotdialog.h"
 #include "config/cacheutils.h"
 #include "config/generalconf.h"
-#include "core/flameshot.h"
+#include "core/lumshot.h"
 #include "core/qguiappcurrentscreen.h"
 #include "tools/copy/copytool.h"
 #include "utils/abstractlogger.h"
@@ -136,7 +136,7 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
         selectedScreen = grabber.getSelectedScreen();
 
 #if defined(Q_OS_WIN)
-#if !defined(FLAMESHOT_DEBUG_CAPTURE)
+#if !defined(LUMSHOT_DEBUG_CAPTURE)
         setWindowFlags(Qt::WindowStaysOnTopHint | Qt::FramelessWindowHint |
                        Qt::SubWindow // Hides the taskbar icon
         );
@@ -179,8 +179,8 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
         resize(currentScreen->size());
 // LINUX
 #else
-// Call cmake with -DFLAMESHOT_DEBUG_CAPTURE=ON to enable easier debugging
-#if !defined(FLAMESHOT_DEBUG_CAPTURE)
+// Call cmake with -DLUMSHOT_DEBUG_CAPTURE=ON to enable easier debugging
+#if !defined(LUMSHOT_DEBUG_CAPTURE)
         if (DesktopInfo().waylandDetected()) {
             setWindowFlags(Qt::BypassWindowManagerHint |
                            Qt::WindowStaysOnTopHint | Qt::FramelessWindowHint |
@@ -337,10 +337,10 @@ CaptureWidget::~CaptureWidget()
         setLastRegion(lastRegion);
         QRect geometry(m_context.selection);
         geometry.setTopLeft(geometry.topLeft() + m_context.widgetOffset);
-        Flameshot::instance()->exportCapture(
+        Lumshot::instance()->exportCapture(
           pixmap(), geometry, m_context.request);
     } else {
-        emit Flameshot::instance()->captureFailed();
+        emit Lumshot::instance()->captureFailed();
     }
 }
 
@@ -1595,7 +1595,7 @@ void CaptureWidget::handleToolSignal(CaptureTool::Request r)
                 w->setAttribute(Qt::WA_DeleteOnClose);
                 w->activateWindow();
                 w->show();
-                Flameshot::instance()->setExternalWidget(true);
+                Lumshot::instance()->setExternalWidget(true);
             }
             break;
         case CaptureTool::REQ_INCREASE_TOOL_SIZE:

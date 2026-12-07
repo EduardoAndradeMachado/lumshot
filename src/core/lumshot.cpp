@@ -1,0 +1,601 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2017-2019 Alejandro Sirgo Rica & Contributors
+
+#include "lumshot.h"
+#include "core/lumshotdaemon.h"
+#if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
+#include "qhotkey.h"
+#endif
+
+#if defined(Q_OS_MACOS)
+#include <QWindow>
+#include <objc/message.h>
+
+namespace {
+
+constexpr long NSApplicationActivationPolicyRegular = 0;
+constexpr long NSApplicationActivationPolicyAccessory = 1;
+
+void setActivationPolicy(long policy)
+{
+    auto sharedApp = reinterpret_cast<id (*)(id, SEL)>(objc_msgSend);
+    auto setPolicy = reinterpret_cast<void (*)(id, SEL, long)>(objc_msgSend);
+    id nsApp = sharedApp(reinterpret_cast<id>(objc_getClass("NSApplication")),
+                         sel_registerName("sharedApplication"));
+    setPolicy(nsApp, sel_registerName("setActivationPolicy:"), policy);
+}
+
+void setActivationPolicyRegular()
+{
+    setActivationPolicy(NSApplicationActivationPolicyRegular);
+}
+
+void setActivationPolicyAccessory()
+{
+    setActivationPolicy(NSApplicationActivationPolicyAccessory);
+}
+
+constexpr const char* visibleInDockProperty = "_visibleInDock";
+
+// NSMainMenuWindowLevel (24) + 2: above the menu bar, its status items and
+// the Dock, but below pop-up menus so Qt menus remain visible.
+constexpr long captureWindowLevel = 26;
+
+// Qt::WindowStaysOnTopHint maps to NSFloatingWindowLevel, which is below the
+// menu bar and the Dock, so they would cover parts of the capture overlay.
+void raiseAboveMenuBar(QWidget* widget)
+{
+    auto getWindow = reinterpret_cast<id (*)(id, SEL)>(objc_msgSend);
+    auto setLevel = reinterpret_cast<void (*)(id, SEL, long)>(objc_msgSend);
+    auto nsView = reinterpret_cast<id>(widget->winId());
+    id nsWindow = getWindow(nsView, sel_registerName("window"));
+    if (nsWindow != nullptr) {
+        setLevel(nsWindow, sel_registerName("setLevel:"), captureWindowLevel);
+    }
+}
+
+} // namespace
+
+#include <CoreGraphics/CoreGraphics.h>
+#endif
+
+#include "config/cacheutils.h"
+#include "config/configresolver.h"
+#include "widgets/lumshotdialog.h"
+#include "config/configwindow.h"
+#include "core/qguiappcurrentscreen.h"
+#include "utils/abstractlogger.h"
+#include "utils/confighandler.h"
+#include "utils/screengrabber.h"
+#include "utils/screenshotsaver.h"
+#include "widgets/capture/capturewidget.h"
+#include "widgets/capturelauncher.h"
+#include "widgets/infowindow.h"
+
+#ifdef ENABLE_IMGUR
+#include "tools/imgupload/imguploadermanager.h"
+#include "tools/imgupload/storages/imguploaderbase.h"
+#include "widgets/imguploaddialog.h"
+#include "widgets/uploadhistory.h"
+#endif
+
+#include <QApplication>
+#include <QBuffer>
+#include <QCursor>
+#include <QDebug>
+#include <QDesktopServices>
+#include <QFile>
+#include <QMessageBox>
+#include <QThread>
+#include <QTimer>
+#include <QUrl>
+
+#if defined(Q_OS_WIN)
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+
+namespace {
+// Windows lets only the foreground process hand the focus over; when it
+// refuses, keys such as Esc keep going to the previous window until the
+// capture is clicked. Sharing the foreground thread's input for a moment
+// lets the capture take the keyboard.
+void bringToForeground(QWidget* widget)
+{
+    const auto hwnd = reinterpret_cast<HWND>(widget->winId());
+    const DWORD foregroundThread =
+      GetWindowThreadProcessId(GetForegroundWindow(), nullptr);
+    const DWORD thisThread = GetCurrentThreadId();
+    const bool attach = foregroundThread != 0 && foregroundThread != thisThread;
+    if (attach) {
+        AttachThreadInput(foregroundThread, thisThread, TRUE);
+    }
+    BringWindowToTop(hwnd);
+    SetForegroundWindow(hwnd);
+    SetFocus(hwnd);
+    if (attach) {
+        AttachThreadInput(foregroundThread, thisThread, FALSE);
+    }
+    widget->activateWindow();
+    widget->raise();
+}
+}
+#endif
+#include <QVersionNumber>
+
+#if defined(Q_OS_MACOS)
+#include <QScreen>
+#endif
+
+Lumshot::Lumshot()
+  : m_haveExternalWidget(false)
+  , m_captureWindow(nullptr)
+#if (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
+  , m_HotkeyScreenshotCapture(nullptr)
+#endif
+#if (defined(Q_OS_MACOS) && ENABLE_IMGUR)
+  , m_HotkeyScreenshotHistory(nullptr)
+#endif
+{
+    QString StyleSheet = CaptureButton::globalStyleSheet();
+    qApp->setStyleSheet(StyleSheet);
+
+#if defined(Q_OS_MACOS)
+    // Request Screen Recording permission via the proper CoreGraphics API
+    if (!CGPreflightScreenCaptureAccess()) {
+        CGRequestScreenCaptureAccess();
+    }
+#endif
+#if (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
+    // Set global shortcuts for MacOS or Windows
+    m_HotkeyScreenshotCapture = new QHotkey(
+      QKeySequence(ConfigHandler().shortcut("TAKE_SCREENSHOT")), true, this);
+    QObject::connect(m_HotkeyScreenshotCapture,
+                     &QHotkey::activated,
+                     qApp,
+                     [this]() { gui(); });
+#endif
+#if (defined(Q_OS_MACOS) && ENABLE_IMGUR)
+    m_HotkeyScreenshotHistory = new QHotkey(
+      QKeySequence(ConfigHandler().shortcut("SCREENSHOT_HISTORY")), true, this);
+    QObject::connect(m_HotkeyScreenshotHistory,
+                     &QHotkey::activated,
+                     qApp,
+                     [this]() { history(); });
+#endif
+}
+
+Lumshot* Lumshot::instance()
+{
+    static Lumshot c;
+    return &c;
+}
+
+CaptureWidget* Lumshot::gui(const CaptureRequest& req)
+{
+    if (!resolveAnyConfigErrors()) {
+        return nullptr;
+    }
+
+    CaptureRequest request = req;
+    if (request.captureMode() == CaptureRequest::GRAPHICAL_MODE &&
+        request.initialSelection().isNull() &&
+        ConfigHandler().saveLastRegion()) {
+        request.setInitialSelection(getLastRegion());
+    }
+
+#if defined(Q_OS_MACOS)
+    // This is required on MacOS because of Mission Control. If you'll switch to
+    // another Desktop you cannot take a new screenshot from the tray, you have
+    // to switch back to the Lumshot Desktop manually. It is not obvious and a
+    // large number of users are confused and report a bug.
+    if (m_captureWindow != nullptr) {
+        m_captureWindow->close();
+        delete m_captureWindow;
+        m_captureWindow = nullptr;
+    }
+#endif
+
+    if (nullptr == m_captureWindow) {
+        // TODO is this unnecessary now?
+        int timeout = 5000; // 5 seconds
+        const int delay = 100;
+        QWidget* modalWidget = nullptr;
+        for (; timeout >= 0; timeout -= delay) {
+            modalWidget = qApp->activeModalWidget();
+            if (nullptr == modalWidget) {
+                break;
+            }
+            modalWidget->close();
+            modalWidget->deleteLater();
+            QThread::msleep(delay);
+        }
+        if (0 == timeout) {
+            LumshotDialog::inform(
+              nullptr,
+              QStringLiteral("sobre"),
+              QStringLiteral("Não foi possível abrir a captura"),
+              QStringLiteral("Feche as outras janelas do Lumshot e tente de novo."));
+            return nullptr;
+        }
+
+        m_captureWindow = new CaptureWidget(request);
+
+#ifdef Q_OS_WIN
+        m_captureWindow->show();
+        bringToForeground(m_captureWindow);
+        QTimer::singleShot(50, m_captureWindow, [window = m_captureWindow.data()]() {
+            if (!window->isActiveWindow()) {
+                bringToForeground(window);
+            }
+        });
+#elif defined(Q_OS_MACOS)
+        if (ConfigHandler().useNativeFullscreen()) {
+            m_captureWindow->showFullScreen();
+        } else {
+            m_captureWindow->show();
+            raiseAboveMenuBar(m_captureWindow);
+        }
+        m_captureWindow->activateWindow();
+        m_captureWindow->raise();
+#else
+        m_captureWindow->showFullScreen();
+//        m_captureWindow->show(); // For CaptureWidget Debugging under Linux
+#endif
+        return m_captureWindow;
+    } else {
+        emit captureFailed();
+        return nullptr;
+    }
+}
+
+void Lumshot::screen(CaptureRequest req, const int screenNumber)
+{
+    if (!resolveAnyConfigErrors()) {
+        return;
+    }
+
+    bool ok = false;
+    QPixmap p;
+    QRect geometry;
+
+#ifdef Q_OS_WIN
+    // The Windows grabber covers every monitor and selects none, so the
+    // default is resolved here: the screen under the mouse
+    if (screenNumber < 0) {
+        QScreen* underMouse = QGuiApplication::screenAt(QCursor::pos());
+        const int index = underMouse ? qApp->screens().indexOf(underMouse) : 0;
+        screen(req, qMax(0, index));
+        return;
+    }
+#endif
+
+    if (screenNumber < 0) {
+        ScreenGrabber grabber;
+        p = grabber.grabEntireDesktop(ok);
+        if (ok) {
+            QScreen* selectedScreen = grabber.getSelectedScreen();
+            if (selectedScreen) {
+                geometry = ScreenGrabber().screenGeometry(selectedScreen);
+            } else {
+                ok = false;
+            }
+        }
+    } else if (screenNumber >= qApp->screens().count()) {
+        AbstractLogger() << QObject::tr(
+          "Requested screen exceeds screen count");
+        ok = false;
+    } else {
+        // Specific screen number provided - use grabScreen to bypass selector
+        QScreen* screen = qApp->screens()[screenNumber];
+        p = ScreenGrabber().grabScreen(screen, ok);
+        if (ok) {
+            geometry = ScreenGrabber().screenGeometry(screen);
+        }
+    }
+
+    if (ok) {
+        QRect region = req.initialSelection();
+        if (region.isNull()) {
+            region = geometry;
+        } else {
+            QRect screenGeom = geometry;
+            screenGeom.moveTopLeft({ 0, 0 });
+            region = region.intersected(screenGeom);
+            p = p.copy(region);
+        }
+        if (req.tasks() & CaptureRequest::PIN) {
+            // change geometry for pin task
+            req.addPinTask(region);
+        }
+        exportCapture(p, geometry, req);
+    } else {
+        emit captureFailed();
+    }
+}
+
+void Lumshot::full(const CaptureRequest& req)
+{
+    if (!resolveAnyConfigErrors()) {
+        return;
+    }
+
+    bool ok = true;
+    QPixmap p(ScreenGrabber().grabFullDesktop(ok));
+    if (ok) {
+        QRect selection; // `lumshot full` does not support region selection
+        exportCapture(p, selection, req);
+    } else {
+        emit captureFailed();
+    }
+}
+
+void Lumshot::launcher()
+{
+    if (!resolveAnyConfigErrors()) {
+        return;
+    }
+
+    if (m_launcherWindow == nullptr) {
+        m_launcherWindow = new CaptureLauncher();
+    }
+    m_launcherWindow->show();
+#if defined(Q_OS_MACOS)
+    showDockIcon(m_launcherWindow);
+#endif
+}
+
+void Lumshot::config()
+{
+    if (!resolveAnyConfigErrors()) {
+        return;
+    }
+
+    if (m_configWindow == nullptr) {
+        // ConfigWindow places itself: where the user left it, or centered
+        m_configWindow = new ConfigWindow();
+        m_configWindow->show();
+#if defined(Q_OS_MACOS)
+        showDockIcon(m_configWindow);
+#endif
+    }
+}
+
+void Lumshot::info()
+{
+    if (m_infoWindow == nullptr) {
+        m_infoWindow = new InfoWindow();
+#if defined(Q_OS_MACOS)
+        showDockIcon(m_infoWindow);
+#endif
+    }
+}
+
+#ifdef ENABLE_IMGUR
+void Lumshot::history()
+{
+    static UploadHistory* historyWidget = nullptr;
+    if (historyWidget == nullptr) {
+        historyWidget = new UploadHistory;
+        historyWidget->loadHistory();
+        connect(historyWidget, &QObject::destroyed, this, []() {
+            historyWidget = nullptr;
+        });
+    }
+
+    historyWidget->show();
+    // Call show() first, otherwise the correct geometry cannot be fetched
+    // for centering the window on the screen
+    QRect position = historyWidget->frameGeometry();
+    QScreen* currentScreen = QGuiAppCurrentScreen().currentScreen();
+    position.moveCenter(currentScreen->availableGeometry().center());
+    historyWidget->move(position.topLeft());
+
+#if defined(Q_OS_MACOS)
+    showDockIcon(historyWidget);
+#endif
+}
+#endif
+
+#if defined(Q_OS_MACOS)
+void Lumshot::onWindowVisibilityChanged(QWindow::Visibility newVisibility)
+{
+    auto* qw = qobject_cast<QWindow*>(sender());
+    if (!qw) {
+        return;
+    }
+
+    if (newVisibility == QWindow::Hidden) {
+        qw->setProperty(visibleInDockProperty, false);
+        --m_dockIconVisibleCount;
+        if (m_dockIconVisibleCount == 0) {
+            setActivationPolicyAccessory();
+        }
+    } else {
+        bool windowTrackedInDock = qw->property(visibleInDockProperty).toBool();
+        if (!windowTrackedInDock) {
+            qw->setProperty(visibleInDockProperty, true);
+            ++m_dockIconVisibleCount;
+            setActivationPolicyRegular();
+        }
+    }
+}
+
+void Lumshot::showDockIcon(QWidget* w)
+{
+    QWindow* qw = w->windowHandle();
+    if (!qw) {
+        return;
+    }
+
+    connect(qw,
+            &QWindow::visibilityChanged,
+            this,
+            &Lumshot::onWindowVisibilityChanged);
+}
+#endif
+
+void Lumshot::openSavePath()
+{
+    QString savePath = ConfigHandler().savePath();
+    if (!savePath.isEmpty()) {
+        QDesktopServices::openUrl(QUrl::fromLocalFile(savePath));
+    }
+}
+
+QVersionNumber Lumshot::getVersion()
+{
+    return QVersionNumber::fromString(
+      QStringLiteral(APP_VERSION).replace("v", ""));
+}
+
+void Lumshot::setOrigin(Origin origin)
+{
+    m_origin = origin;
+}
+
+Lumshot::Origin Lumshot::origin()
+{
+    return m_origin;
+}
+
+/**
+ * @brief Prompt the user to resolve config errors if necessary.
+ * @return Whether errors were resolved.
+ */
+bool Lumshot::resolveAnyConfigErrors()
+{
+    ConfigHandler confighandler;
+    if (confighandler.checkUnrecognizedSettings() &&
+        confighandler.checkSemantics()) {
+        return true;
+    }
+    // On the heap and watched: a capture requested meanwhile closes and
+    // deletes every modal window, this one included
+    QPointer<ConfigResolver> resolver = new ConfigResolver();
+    const bool resolved = resolver->exec() == QDialog::Accepted && resolver;
+    delete resolver;
+    if (!resolved && origin() == CLI) {
+        exit(1);
+    }
+    // Let the dialog leave the screen before a capture grabs it
+    qApp->processEvents();
+    return resolved;
+}
+
+void Lumshot::requestCapture(const CaptureRequest& request)
+{
+    if (!resolveAnyConfigErrors()) {
+        return;
+    }
+
+    switch (request.captureMode()) {
+        case CaptureRequest::FULLSCREEN_MODE:
+            QTimer::singleShot(request.delay(),
+                               [this, request] { full(request); });
+            break;
+        case CaptureRequest::SCREEN_MODE: {
+            int&& number = request.data().toInt();
+            QTimer::singleShot(request.delay(), [this, request, number]() {
+                screen(request, number);
+            });
+            break;
+        }
+        case CaptureRequest::GRAPHICAL_MODE: {
+            QTimer::singleShot(
+              request.delay(), this, [this, request]() { gui(request); });
+            break;
+        }
+        default:
+            emit captureFailed();
+            break;
+    }
+}
+
+void Lumshot::exportCapture(const QPixmap& capture,
+                              QRect& selection,
+                              const CaptureRequest& req)
+{
+    using CR = CaptureRequest;
+    int tasks = req.tasks(), mode = req.captureMode();
+    QString path = req.path();
+
+    if (tasks & CR::PRINT_GEOMETRY) {
+        QTextStream(stdout)
+          << selection.width() << "x" << selection.height() << "+"
+          << selection.x() << "+" << selection.y() << "\n";
+    }
+
+    if (tasks & CR::PRINT_RAW) {
+        QByteArray byteArray;
+        QBuffer buffer(&byteArray);
+        capture.save(&buffer, "PNG");
+        if (QFile file; file.open(stdout, QIODevice::WriteOnly)) {
+            file.write(byteArray);
+            file.close();
+        }
+    }
+
+    if (tasks & CR::SAVE) {
+        if (req.path().isEmpty()) {
+            saveToFilesystemGUI(capture);
+        } else {
+            saveToFilesystem(capture, path);
+        }
+    }
+
+    if (tasks & CR::COPY) {
+        LumshotDaemon::copyToClipboard(capture);
+    }
+
+    if (tasks & CR::PIN) {
+        LumshotDaemon::createPin(capture, selection);
+        if (mode == CR::SCREEN_MODE || mode == CR::FULLSCREEN_MODE) {
+            AbstractLogger::info()
+              << QObject::tr("Full screen screenshot pinned to screen");
+        }
+    }
+
+#ifdef ENABLE_IMGUR
+    if (tasks & CR::UPLOAD) {
+        if (!ConfigHandler().uploadWithoutConfirmation()) {
+            auto* dialog = new ImgUploadDialog();
+            if (dialog->exec() == QDialog::Rejected) {
+                return;
+            }
+        }
+
+        ImgUploaderBase* widget = ImgUploaderManager().uploader(capture);
+        widget->show();
+        widget->activateWindow();
+        // NOTE: lambda can't capture 'this' because it might be destroyed later
+        CR::ExportTask tasks = tasks;
+        QObject::connect(
+          widget, &ImgUploaderBase::uploadOk, [=, this](const QUrl& url) {
+              if (ConfigHandler().copyURLAfterUpload()) {
+                  if (!(tasks & CR::COPY)) {
+                      LumshotDaemon::copyToClipboard(
+                        url.toString(), tr("URL copied to clipboard."));
+                  }
+                  widget->showPostUploadDialog();
+              }
+          });
+    }
+#endif
+
+    if (!(tasks & CR::UPLOAD)) {
+        emit captureTaken(capture);
+    }
+}
+
+void Lumshot::setExternalWidget(bool b)
+{
+    m_haveExternalWidget = b;
+}
+bool Lumshot::haveExternalWidget()
+{
+    return m_haveExternalWidget;
+}
+
+// STATIC ATTRIBUTES
+Lumshot::Origin Lumshot::m_origin = Lumshot::DAEMON;

@@ -150,26 +150,26 @@
     </message>
     <message>
         <location filename="../../src/widgets/capturelauncher.ui" line="94"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_capturelauncher.h" line="186"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_capturelauncher.h" line="186"/>
         <location filename="../../src/widgets/capturelauncher.cpp" line="90"/>
         <source> seconds</source>
         <translation> секунди</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capturelauncher.ui" line="166"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_capturelauncher.h" line="188"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_capturelauncher.h" line="188"/>
         <source>Take new screenshot</source>
         <translation>Ново заснемане</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capturelauncher.ui" line="47"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_capturelauncher.h" line="181"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_capturelauncher.h" line="181"/>
         <source>Area:</source>
         <translation>Област:</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capturelauncher.ui" line="14"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_capturelauncher.h" line="179"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_capturelauncher.h" line="179"/>
         <source>Capture Launcher</source>
         <translation>Започване на заснемане</translation>
     </message>
@@ -179,25 +179,25 @@
     </message>
     <message>
         <location filename="../../src/widgets/capturelauncher.ui" line="32"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_capturelauncher.h" line="180"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_capturelauncher.h" line="180"/>
         <source>Capture Mode</source>
         <translation>Режим на заснемане</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capturelauncher.ui" line="64"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_capturelauncher.h" line="183"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_capturelauncher.h" line="183"/>
         <source>Delay:</source>
         <translation>Изчакване:</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capturelauncher.ui" line="71"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_capturelauncher.h" line="184"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_capturelauncher.h" line="184"/>
         <source>Monitor:</source>
         <translation>Монитор:</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capturelauncher.ui" line="87"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_capturelauncher.h" line="185"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_capturelauncher.h" line="185"/>
         <source>WxH+x+y</source>
         <translation>Ш×В+x+y</translation>
     </message>
@@ -271,13 +271,13 @@
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="777"/>
-        <source>Flameshot has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
-        <translation>Flameshot загуби фокус. Клавишните комбинации няма да работят докато не щракнете с мишката някъде.</translation>
+        <source>Lumshot has lost focus. Keyboard shortcuts won&apos;t work until you click somewhere.</source>
+        <translation>Lumshot загуби фокус. Клавишните комбинации няма да работят докато не щракнете с мишката някъде.</translation>
     </message>
     <message>
         <location filename="../../src/widgets/capture/capturewidget.cpp" line="783"/>
-        <source>Configuration error resolved. Launch `flameshot gui` again to apply it.</source>
-        <translation>Грешката в настройките е отстранена. Стартирайте отново `flameshot gui`, за да бъдат приети.</translation>
+        <source>Configuration error resolved. Launch `lumshot gui` again to apply it.</source>
+        <translation>Грешката в настройките е отстранена. Стартирайте отново `lumshot gui`, за да бъдат приети.</translation>
     </message>
     <message>
         <source>Select an area with the mouse, or press Esc to exit.
@@ -581,10 +581,10 @@ Press Space to open the side panel.</translation>
     <message>
         <location filename="../../src/config/configresolver.cpp" line="89"/>
         <source>Some keyboard shortcuts have conflicts.
-This will NOT prevent flameshot from starting.
+This will NOT prevent lumshot from starting.
 Please solve them manually in the configuration file.</source>
         <translation>Няколко клавишни комбинации са в конфликт.
-Това НЯМА да попречи да стартирате Flameshot.
+Това НЯМА да попречи да стартирате Lumshot.
 Отстранете ръчно от файла с настройките.</translation>
     </message>
     <message>
@@ -786,42 +786,42 @@ Please solve them manually in the configuration file.</source>
     </message>
 </context>
 <context>
-    <name>Flameshot</name>
+    <name>Lumshot</name>
     <message>
-        <location filename="../../src/core/flameshot.cpp" line="122"/>
+        <location filename="../../src/core/lumshot.cpp" line="122"/>
         <source>Error</source>
         <translation>Грешка</translation>
     </message>
     <message>
-        <location filename="../../src/core/flameshot.cpp" line="122"/>
+        <location filename="../../src/core/lumshot.cpp" line="122"/>
         <source>Unable to close active modal widgets</source>
         <translation>Работещите приспособления не могат да бъдат затворени</translation>
     </message>
     <message>
-        <location filename="../../src/core/flameshot.cpp" line="441"/>
+        <location filename="../../src/core/lumshot.cpp" line="441"/>
         <source>URL copied to clipboard.</source>
         <translation>Адресът е копиран.</translation>
     </message>
 </context>
 <context>
-    <name>FlameshotDaemon</name>
+    <name>LumshotDaemon</name>
     <message>
         <source>New version %1 is available</source>
         <translation type="vanished">Налично е ново издание %1</translation>
     </message>
     <message>
-        <location filename="../../src/core/flameshotdaemon.cpp" line="272"/>
-        <location filename="../../src/core/flameshotdaemon.cpp" line="436"/>
+        <location filename="../../src/core/lumshotdaemon.cpp" line="272"/>
+        <location filename="../../src/core/lumshotdaemon.cpp" line="436"/>
         <source>You have the latest version</source>
         <translation>Използвате последното издание</translation>
     </message>
     <message>
-        <location filename="../../src/core/flameshotdaemon.cpp" line="445"/>
+        <location filename="../../src/core/lumshotdaemon.cpp" line="445"/>
         <source>Failed to get information about the latest version.</source>
         <translation>Грешка при получаване на информация за последното издание.</translation>
     </message>
     <message>
-        <location filename="../../src/core/flameshotdaemon.cpp" line="468"/>
+        <location filename="../../src/core/lumshotdaemon.cpp" line="468"/>
         <source>Unable to connect via DBus</source>
         <translation>Грешка при свързване по DBus</translation>
     </message>
@@ -994,8 +994,8 @@ Please solve them manually in the configuration file.</source>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="411"/>
-        <source>Allow multiple flameshot GUI instances simultaneously</source>
-        <translation>Разрешаване на няколко екземпляра на интерфейса на Flameshot</translation>
+        <source>Allow multiple lumshot GUI instances simultaneously</source>
+        <translation>Разрешаване на няколко екземпляра на интерфейса на Lumshot</translation>
     </message>
     <message>
         <source>Automatically close daemon when it is not needed</source>
@@ -1006,8 +1006,8 @@ Please solve them manually in the configuration file.</source>
         <translation type="vanished">Launch at startup</translation>
     </message>
     <message>
-        <source>Launch Flameshot</source>
-        <translation type="vanished">Launch Flameshot</translation>
+        <source>Launch Lumshot</source>
+        <translation type="vanished">Launch Lumshot</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="448"/>
@@ -1097,12 +1097,12 @@ Please solve them manually in the configuration file.</source>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="412"/>
-        <source>This allows you to take screenshots of Flameshot itself for example</source>
-        <translation>Дава възможност за заснемане на Flameshot, например</translation>
+        <source>This allows you to take screenshots of Lumshot itself for example</source>
+        <translation>Дава възможност за заснемане на Lumshot, например</translation>
     </message>
     <message>
-        <source>Launch Flameshot daemon when computer is booted</source>
-        <translation type="vanished">Launch Flameshot daemon when computer is booted</translation>
+        <source>Launch Lumshot daemon when computer is booted</source>
+        <translation type="vanished">Launch Lumshot daemon when computer is booted</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="451"/>
@@ -1144,8 +1144,8 @@ Please solve them manually in the configuration file.</source>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="437"/>
-        <source>Launch Flameshot daemon (background process) when computer is booted</source>
-        <translation>Стартиране демона на Flameshot (процеса на във фонов режим) при включване на устройството</translation>
+        <source>Launch Lumshot daemon (background process) when computer is booted</source>
+        <translation>Стартиране демона на Lumshot (процеса на във фонов режим) при включване на устройството</translation>
     </message>
     <message>
         <location filename="../../src/config/generalconf.cpp" line="462"/>
@@ -1605,49 +1605,49 @@ Please solve them manually in the configuration file.</source>
     <name>InfoWindow</name>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="14"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="116"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_infowindow.h" line="116"/>
         <source>About</source>
         <translation>Относно</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="26"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="117"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_infowindow.h" line="117"/>
         <source>Icon</source>
         <translation>Пиктограма</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="43"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="118"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_infowindow.h" line="118"/>
         <source>License</source>
         <translation>Лиценз</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="56"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="119"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_infowindow.h" line="119"/>
         <source>GPLv3+</source>
         <translation>GPLv3+</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="89"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="120"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_infowindow.h" line="120"/>
         <source>Version</source>
         <translation>Издание</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="102"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="121"/>
-        <source>Flameshot v</source>
-        <translation>Flameshot изд.</translation>
+        <location filename="../../build/src/lumshot_autogen/include/ui_infowindow.h" line="121"/>
+        <source>Lumshot v</source>
+        <translation>Lumshot изд.</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="115"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="122"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_infowindow.h" line="122"/>
         <source>OS Info</source>
         <translation>Информация за ОС</translation>
     </message>
     <message>
         <location filename="../../src/widgets/infowindow.ui" line="128"/>
-        <location filename="../../build/src/flameshot_autogen/include/ui_infowindow.h" line="123"/>
+        <location filename="../../build/src/lumshot_autogen/include/ui_infowindow.h" line="123"/>
         <source>Copy Info</source>
         <translation>Копиране на информацията</translation>
     </message>
@@ -2205,8 +2205,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/cli/commandlineparser.cpp" line="334"/>
-        <source>Per default runs Flameshot in the background and adds a tray icon for configuration.</source>
-        <translation>Стандартно стартира Flameshot във фонов режим и добавя пиктограма в областта за известията с цел настройка.</translation>
+        <source>Per default runs Lumshot in the background and adds a tray icon for configuration.</source>
+        <translation>Стандартно стартира Lumshot във фонов режим и добавя пиктограма в областта за известията с цел настройка.</translation>
     </message>
     <message>
         <location filename="../../src/widgets/trayicon.cpp" line="83"/>
@@ -2214,12 +2214,12 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <translation>Здравейте! За да заснемете екран щракнете пиктограмата в областта за известията, а за да видите повече настройки щракнете с десен бутон.</translation>
     </message>
     <message>
-        <location filename="../../src/core/flameshot.cpp" line="168"/>
+        <location filename="../../src/core/lumshot.cpp" line="168"/>
         <source>Requested screen exceeds screen count</source>
         <translation>Исканият номер на екран надхвърля наличния брой екрани</translation>
     </message>
     <message>
-        <location filename="../../src/core/flameshot.cpp" line="418"/>
+        <location filename="../../src/core/lumshot.cpp" line="418"/>
         <source>Full screen screenshot pinned to screen</source>
         <translation>Екранна снимка на целия екран е закачена</translation>
     </message>
@@ -2355,8 +2355,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
         <translation type="vanished">Универсалният адаптер за заснемане на екрана на Wayland изисква Grim като компонент за заснемане на екран на Wayland. Ако компонентът липсва го инсталирайте!</translation>
     </message>
     <message>
-        <source>If the useGrimAdapter setting is not enabled, the dbus protocol will be used. It should be noted that using the dbus protocol under wayland is not recommended. It is recommended to enable the useGrimAdapter setting in flameshot.ini to activate the grim-based general wayland screenshot adapter</source>
-        <translation type="vanished">Ако настройката „useGrimAdapter“ не е включена ще бъде използван протоколът dbus. Имайте предвид, използването на dbus под Waylandе не е препоръчително. Препоръчително е да включите настройката „useGrimAdapter“ във „flameshot.ini“, за да бъде използвн базираният на Grim универсален адаптор за заснемане на екрана на Wayland</translation>
+        <source>If the useGrimAdapter setting is not enabled, the dbus protocol will be used. It should be noted that using the dbus protocol under wayland is not recommended. It is recommended to enable the useGrimAdapter setting in lumshot.ini to activate the grim-based general wayland screenshot adapter</source>
+        <translation type="vanished">Ако настройката „useGrimAdapter“ не е включена ще бъде използван протоколът dbus. Имайте предвид, използването на dbus под Waylandе не е препоръчително. Препоръчително е да включите настройката „useGrimAdapter“ във „lumshot.ini“, за да бъде използвн базираният на Grim универсален адаптор за заснемане на екрана на Wayland</translation>
     </message>
     <message>
         <source>grim&apos;s screenshot component is implemented based on wlroots, it may not be used in GNOME or similar desktop environments</source>
@@ -2546,8 +2546,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     <message>
         <location filename="../../src/config/setshortcutwidget.cpp" line="50"/>
         <location filename="../../src/config/setshortcutwidget.cpp" line="55"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>За да влязат в сила промените Flameshot трябва да бъде рестартиран.</translation>
+        <source>Lumshot must be restarted for changes to take effect.</source>
+        <translation>За да влязат в сила промените Lumshot трябва да бъде рестартиран.</translation>
     </message>
 </context>
 <context>
@@ -2669,13 +2669,13 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="268"/>
-        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Flameshot can use the &apos;Print Screen&apos; key?</source>
-        <translation>Изглежда, че при натискане на клавиша „Print Screen“ Windows налага отварянето на своя инструмент за екранни снимки. Искате ли да тази възможност да бъде изключена, за да може Flameshot да използва клавиша „Print Screen“?</translation>
+        <source>It seems, that Windows forces to open its screenshot tool when the &apos;Print Screen&apos; key is pressed. Would you like to disable this so that Lumshot can use the &apos;Print Screen&apos; key?</source>
+        <translation>Изглежда, че при натискане на клавиша „Print Screen“ Windows налага отварянето на своя инструмент за екранни снимки. Искате ли да тази възможност да бъде изключена, за да може Lumshot да използва клавиша „Print Screen“?</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="273"/>
-        <source>Flameshot must be restarted for changes to take effect.</source>
-        <translation>За да влязат в сила промените Flameshot трябва да бъде рестартиран.</translation>
+        <source>Lumshot must be restarted for changes to take effect.</source>
+        <translation>За да влязат в сила промените Lumshot трябва да бъде рестартиран.</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="278"/>
@@ -2691,19 +2691,19 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="317"/>
-        <source>Register Flameshot as MS-SCREENCLIP application (administrator privileges required)</source>
-        <translation>Регистриране на Flameshot като приложение MS-SCREENCLIP (необходими са права на администратор)</translation>
+        <source>Register Lumshot as MS-SCREENCLIP application (administrator privileges required)</source>
+        <translation>Регистриране на Lumshot като приложение MS-SCREENCLIP (необходими са права на администратор)</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="321"/>
-        <source>After registering, you can select Flameshot as the default screenshot application in Windows Settings.</source>
-        <translation>След като регистрирате, можете да изберете Flameshot като приложение по подразбиране за създаване на екранни снимки в „Настройки“ на Windows.</translation>
+        <source>After registering, you can select Lumshot as the default screenshot application in Windows Settings.</source>
+        <translation>След като регистрирате, можете да изберете Lumshot като приложение по подразбиране за създаване на екранни снимки в „Настройки“ на Windows.</translation>
     </message>
     <message>
         <location filename="../../src/config/shortcutswidget.cpp" line="334"/>
         <location filename="../../src/config/shortcutswidget.cpp" line="344"/>
-        <source>You may start Flameshot as administrator ONCE and try again!</source>
-        <translation>Можете да стартирате Flameshot като администратор ЕДИН ПЪТ и да опитате отново!</translation>
+        <source>You may start Lumshot as administrator ONCE and try again!</source>
+        <translation>Можете да стартирате Lumshot като администратор ЕДИН ПЪТ и да опитате отново!</translation>
     </message>
     <message>
         <source>Delete current tool</source>
@@ -2897,8 +2897,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/utils/systemnotification.cpp" line="51"/>
-        <source>Flameshot Info</source>
-        <translation>Известие от Flameshot</translation>
+        <source>Lumshot Info</source>
+        <translation>Известие от Lumshot</translation>
     </message>
 </context>
 <context>
@@ -3069,8 +3069,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     <name>UpdateNotificationWidget</name>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="71"/>
-        <source>New Flameshot version %1 is available</source>
-        <translation>Налично е издание %1 на Flameshot</translation>
+        <source>New Lumshot version %1 is available</source>
+        <translation>Налично е издание %1 на Lumshot</translation>
     </message>
     <message>
         <location filename="../../src/widgets/updatenotificationwidget.cpp" line="129"/>
@@ -3186,8 +3186,8 @@ You may need to escape the &apos;#&apos; sign as in &apos;\#FFF&apos;</source>
     </message>
     <message>
         <location filename="../../src/config/visualseditor.cpp" line="142"/>
-        <source>Flameshot must be restarted to apply these changes!</source>
-        <translation>За да бъдат приложени промените, Flameshot трябва да бъде рестартиран!</translation>
+        <source>Lumshot must be restarted to apply these changes!</source>
+        <translation>За да бъдат приложени промените, Lumshot трябва да бъде рестартиран!</translation>
     </message>
 </context>
 <context>

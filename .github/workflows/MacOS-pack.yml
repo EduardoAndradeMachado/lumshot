@@ -1,12 +1,12 @@
 name: Packaging(MacOS)
 
 on:
-  # Herdado do Flameshot e ainda não adaptado ao Lumshot: só roda à mão
+  # Herdado do Lumshot e ainda não adaptado ao Lumshot: só roda à mão
   # (Actions > Run workflow) até o build desta plataforma ser cuidado.
   workflow_dispatch:
 
 env:
-  PRODUCT: flameshot
+  PRODUCT: lumshot
   MACOSX_DEPLOYMENT_TARGET: "14.0"
 
 jobs:
@@ -25,7 +25,7 @@ jobs:
     runs-on: ${{ matrix.dist.os }}
 
     env:
-      APP_NAME: flameshot
+      APP_NAME: lumshot
       DIR_BUILD: build
 
     steps:
@@ -45,7 +45,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Set env & Print flameshot version
+      - name: Set env & Print lumshot version
         shell: bash
         run: |
           last_committed_tag=$(git tag -l --sort=-v:refname | head -1)
@@ -53,12 +53,12 @@ jobs:
           git_hash=$(git rev-parse --short HEAD)
           ver_info=${last_committed_tag}+git${git_revno}.${git_hash}
 
-          echo "=======FLAMESHOT VERSION========"
+          echo "=======LUMSHOT VERSION========"
           echo ${last_committed_tag:1}
           echo "Details: ${ver_info}"
           echo "================================"
 
-          echo "VERSION=$(grep 'set.*(.*FLAMESHOT_VERSION' CMakeLists.txt | sed 's/[^0-9.]*//' | sed 's/)//g')" >> $GITHUB_ENV
+          echo "VERSION=$(grep 'set.*(.*LUMSHOT_VERSION' CMakeLists.txt | sed 's/[^0-9.]*//' | sed 's/)//g')" >> $GITHUB_ENV
           echo "VER_INFO=${ver_info}" >> $GITHUB_ENV
           echo "GIT_HASH=${git_hash}" >> $GITHUB_ENV
 
@@ -77,8 +77,8 @@ jobs:
 
       - name: Configure
         run: |
-          rm -rf "${DIR_BUILD}/src/flameshot.dmg"
-          rm -rf "${DIR_BUILD}/src/flameshot.app"
+          rm -rf "${DIR_BUILD}/src/lumshot.dmg"
+          rm -rf "${DIR_BUILD}/src/lumshot.app"
 
           cmake \
             -GNinja \
@@ -99,7 +99,7 @@ jobs:
 
       - name: Inspect resulting executable
         run: |
-          otool -l "${DIR_BUILD}/src/flameshot.app/Contents/MacOS/flameshot" | \
+          otool -l "${DIR_BUILD}/src/lumshot.app/Contents/MacOS/lumshot" | \
             sed -n '/LC_BUILD_VERSION/,/cmd/p'
 
       - name: Build dmg package
@@ -111,5 +111,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ${{ env.PRODUCT }}-${{ env.VER_INFO }}-artifact-macos-${{ matrix.dist.arch }}
-          path: ${{ github.workspace }}/build/src/Flameshot-${{ env.VERSION }}.dmg
+          path: ${{ github.workspace }}/build/src/Lumshot-${{ env.VERSION }}.dmg
           overwrite: true

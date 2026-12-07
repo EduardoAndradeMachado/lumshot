@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2021-2022 Jeremy Borgman & Contributors
 
 #include "infowindow.h"
-#include "core/flameshotdaemon.h"
+#include "core/lumshotdaemon.h"
 #include "core/qguiappcurrentscreen.h"
 #include "utils/globalvalues.h"
 #include "utils/lumshottheme.h"
@@ -60,7 +60,7 @@ InfoWindow::InfoWindow(QWidget* parent)
     grid->setVerticalSpacing(8);
     const QList<QPair<QString, QString>> rows = {
         { QStringLiteral("Versão"),
-          QStringLiteral(APP_VERSION " · " FLAMESHOT_GIT_HASH) },
+          QStringLiteral(APP_VERSION " · " LUMSHOT_GIT_HASH) },
         { QStringLiteral("Sistema"), generateKernelString().replace('\n', QStringLiteral(" · ")) },
         { QStringLiteral("Licença"), QStringLiteral("GNU GPL v3 ou posterior") },
     };
@@ -129,6 +129,6 @@ QString generateKernelString()
 
 void InfoWindow::copyInfo()
 {
-    FlameshotDaemon::copyToClipboard(GlobalValues::versionInfo() + "\n" +
+    LumshotDaemon::copyToClipboard(GlobalValues::versionInfo() + "\n" +
                                      generateKernelString());
 }

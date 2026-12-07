@@ -16,7 +16,7 @@ int GlobalValues::buttonBaseSize()
 
 QString GlobalValues::versionInfo()
 {
-    return QStringLiteral("Lumshot " APP_VERSION " (" FLAMESHOT_GIT_HASH ")"
+    return QStringLiteral("Lumshot " APP_VERSION " (" LUMSHOT_GIT_HASH ")"
                           "\nBaseado no Flameshot 15.0.0"
                           "\nCompilado com Qt " QT_VERSION_STR);
 }
@@ -24,7 +24,7 @@ QString GlobalValues::versionInfo()
 QString GlobalValues::iconPath()
 {
 #if USE_MONOCHROME_ICON
-    return QString(":img/app/flameshot.monochrome.svg");
+    return QString(":img/app/lumshot.monochrome.svg");
 #else
     return { ":img/app/lumshot.svg" };
 #endif
@@ -33,7 +33,7 @@ QString GlobalValues::iconPath()
 QString GlobalValues::iconPathPNG()
 {
 #if USE_MONOCHROME_ICON
-    return QString(":img/app/flameshot.monochrome.png");
+    return QString(":img/app/lumshot.monochrome.png");
 #else
     return { ":img/app/lumshot.png" };
 #endif
@@ -45,12 +45,12 @@ QString GlobalValues::trayIconPath()
 #if defined(Q_OS_MACOS)
     auto currentMacOsVersion = QOperatingSystemVersion::current();
     if (currentMacOsVersion >= QOperatingSystemVersion::MacOSBigSur) {
-        return { ":img/app/flameshot.mask.png" };
+        return { ":img/app/lumshot.mask.png" };
     } else {
-        return { ":img/app/flameshot.monochrome.png" };
+        return { ":img/app/lumshot.monochrome.png" };
     }
 #else
-    return { ":img/app/flameshot.monochrome.png" };
+    return { ":img/app/lumshot.monochrome.png" };
 #endif
 #else
     return { ":img/app/lumshot.png" };
