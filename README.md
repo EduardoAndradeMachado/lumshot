@@ -11,9 +11,9 @@
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-111111?style=flat-square" alt="Windows 10 e 11">
-  <img src="https://img.shields.io/badge/Qt-6-111111?style=flat-square" alt="Qt 6">
-  <img src="https://img.shields.io/badge/licen%C3%A7a-GPLv3-ffc21a?style=flat-square&labelColor=111111" alt="Licença GPLv3">
+  <img src=".github/readme/selo-windows.svg" alt="Windows 10 e 11">
+  <img src=".github/readme/selo-qt.svg" alt="Qt 6">
+  <img src=".github/readme/selo-licenca.svg" alt="Licença GPLv3">
 </p>
 
 </div>
