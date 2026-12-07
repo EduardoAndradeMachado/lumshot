@@ -84,4 +84,45 @@ QString comboStyle(bool dark)
            p.muted.name(), p.accent.name(), arrow);
 }
 
+QIcon windowIcon(bool dark)
+{
+    return QIcon(dark ? QStringLiteral(":img/app/lumshot-tray-dark.svg")
+                      : QStringLiteral(":img/app/lumshot-tray-light.svg"));
+}
+
+QString dialogStyle(bool dark)
+{
+    const Palette p = palette(dark);
+    return QStringLiteral(
+             "QDialog, QWidget#lumshotWindow { background: %1; }"
+             "QWidget { color: %2; font-size: 13px; }"
+             "QLabel { background: transparent; }"
+             "QLabel#title { font-size: 16px; font-weight: 600; }"
+             "QLabel#hint { color: %3; font-size: 12px; }"
+             "QLabel#tile { background: %4; border: 1px solid %5; border-radius: 9px; }"
+             "QFrame#card { background: %4; border: 1px solid %5; border-radius: 10px; }"
+             "QFrame#rowLine { background: %5; border: none; }"
+             "QLabel#keycap { background: %6; border: 1px solid %7; border-bottom-width: 2px;"
+             " border-radius: 7px; padding: 8px 18px; font-size: 18px; font-weight: 600; }"
+             "QCheckBox { color: %3; spacing: 8px; }"
+             "QCheckBox::indicator { width: 14px; height: 14px; border: 1px solid %9;"
+             " border-radius: 4px; background: %4; }"
+             "QCheckBox::indicator:hover { border-color: %3; }"
+             "QCheckBox::indicator:checked { background: %2; border-color: %2;"
+             " image: url(%11); }"
+             "QPushButton#primary { background: %2; color: %1; border: none; border-radius: 8px;"
+             " padding: 8px 20px; font-weight: 600; }"
+             "QPushButton#primary:hover { background: %8; }"
+             "QPushButton#secondary { background: %4; color: %2; border: 1px solid %9;"
+             " border-radius: 8px; padding: 7px 16px; }"
+             "QPushButton#secondary:hover { background: %10; }")
+      .arg(p.paper.name(), p.ink.name(), p.muted.name(), p.card.name(), p.line.name(),
+           p.keyFill.name(), p.keyEdge.name(),
+           dark ? QStringLiteral("#ffffff") : QStringLiteral("#333333"), p.field.name())
+      .arg(p.hover.name(),
+           // The check mark sits on the ink color, so it takes the paper's
+           dark ? QStringLiteral(":img/material/black/accept.svg")
+                : QStringLiteral(":img/material/white/accept.svg"));
+}
+
 }

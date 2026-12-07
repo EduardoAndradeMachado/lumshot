@@ -4,6 +4,7 @@
 #include "configwindow.h"
 #include "config/configresolver.h"
 #include "config/setshortcutwidget.h"
+#include "widgets/lumshotdialog.h"
 #include "utils/confighandler.h"
 #include "utils/filenamehandler.h"
 #include "utils/lumshottheme.h"
@@ -25,6 +26,7 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPainter>
+#include <QPointer>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSlider>
@@ -217,7 +219,11 @@ ConfigWindow::ConfigWindow(QWidget* parent)
     auto* resolve = new QPushButton(QStringLiteral("Resolver"), m_errorBanner);
     resolve->setObjectName(QStringLiteral("secondary"));
     resolve->setCursor(Qt::PointingHandCursor);
-    connect(resolve, &QPushButton::clicked, this, []() { ConfigResolver().exec(); });
+    connect(resolve, &QPushButton::clicked, this, []() {
+        QPointer<ConfigResolver> resolver = new ConfigResolver();
+        resolver->exec();
+        delete resolver;
+    });
     bannerLayout->addWidget(resolve);
     m_errorBanner->setVisible(ConfigHandler().hasError());
     rightLayout->addWidget(m_errorBanner);
@@ -768,9 +774,8 @@ void ConfigWindow::addShortcut(QWidget* group,
     // Rows that combine several entries (the four arrows) are only shown
     const bool editable = names.size() == 1;
     auto* row = editable ? static_cast<QWidget*>(new ClickableRow(group, [this, names, title]() {
-        auto* dialog = new SetShortcutDialog(nullptr, names.first());
-        dialog->setWindowTitle(title);
-        if (dialog->exec() != 0) {
+        QPointer<SetShortcutDialog> dialog = new SetShortcutDialog(nullptr, names.first(), title);
+        if (dialog->exec() != 0 && dialog) {
             QKeySequence value = dialog->shortcut();
             // Backspace in the dialog clears the shortcut
             if (value == QKeySequence(Qt::Key_Backspace)) {
@@ -1087,8 +1092,9 @@ void ConfigWindow::importConfiguration()
     }
     QFile file(fileName);
     if (!file.open(QFile::ReadOnly)) {
-        QMessageBox::about(this, QStringLiteral("Erro"),
-                           QStringLiteral("Não foi possível ler o arquivo."));
+        LumshotDialog::inform(this, QStringLiteral("sobre"),
+                              QStringLiteral("Não foi possível importar"),
+                              QStringLiteral("O arquivo escolhido não pôde ser lido."));
         return;
     }
     QStringDecoder decoder(QStringDecoder::System);
@@ -1097,8 +1103,9 @@ void ConfigWindow::importConfiguration()
 
     QFile config(ConfigHandler().configFilePath());
     if (!config.open(QFile::WriteOnly)) {
-        QMessageBox::about(this, QStringLiteral("Erro"),
-                           QStringLiteral("Não foi possível gravar o arquivo."));
+        LumshotDialog::inform(this, QStringLiteral("sobre"),
+                              QStringLiteral("Não foi possível importar"),
+                              QStringLiteral("A configuração atual não pôde ser substituída."));
         return;
     }
     QStringEncoder encoder(QStringEncoder::System);
@@ -1120,18 +1127,19 @@ void ConfigWindow::exportConfiguration()
         target.remove();
     }
     if (!QFile::copy(source, fileName)) {
-        QMessageBox::about(this, QStringLiteral("Erro"),
-                           QStringLiteral("Não foi possível gravar o arquivo."));
+        LumshotDialog::inform(this, QStringLiteral("sobre"),
+                              QStringLiteral("Não foi possível exportar"),
+                              QStringLiteral("O arquivo não pôde ser gravado nesse lugar."));
     }
 }
 
 void ConfigWindow::resetConfiguration()
 {
-    const auto reply = QMessageBox::question(this,
-                                             QStringLiteral("Redefinir"),
-                                             QStringLiteral("Voltar todas as configurações ao padrão?"),
-                                             QMessageBox::Yes | QMessageBox::No);
-    if (reply == QMessageBox::Yes) {
+    if (LumshotDialog::ask(this, QStringLiteral("config"),
+                           QStringLiteral("Voltar tudo ao padrão?"),
+                           QStringLiteral("Atalhos, cores, pasta e nome do arquivo voltam a ser os de "
+                                          "fábrica."),
+                           QStringLiteral("Redefinir"), QStringLiteral("Cancelar"))) {
         ConfigHandler().setDefaultSettings();
         refresh();
     }

@@ -8,6 +8,7 @@
 #include "utils/desktopinfo.h"
 #include "utils/filenamehandler.h"
 #include "utils/globalvalues.h"
+#include "widgets/lumshotdialog.h"
 
 #include <QByteArray>
 #include <QDebug>
@@ -417,16 +418,12 @@ bool saveToFilesystemGUI(const QPixmap& capture)
             }
 
         } else {
-            QString msg = QObject::tr("Error trying to save as ") + savePath;
-
+            QString msg = QStringLiteral("Não foi possível gravar em %1.").arg(savePath);
             if (file.error() != QFile::NoError) {
-                msg += ": " + file.errorString();
+                msg += QStringLiteral(" ") + file.errorString();
             }
-
-            QMessageBox saveErrBox(
-              QMessageBox::Warning, QObject::tr("Save Error"), msg);
-            saveErrBox.setWindowIcon(QIcon(GlobalValues::iconPath()));
-            saveErrBox.exec();
+            LumshotDialog::inform(nullptr, QStringLiteral("pasta"),
+                                  QStringLiteral("A captura não foi salva"), msg);
         }
     }
 

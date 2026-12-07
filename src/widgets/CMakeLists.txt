@@ -5,10 +5,10 @@ add_subdirectory(capture)
 target_sources(
         flameshot
         PRIVATE
-        infowindow.ui
         capturelauncher.ui
 
         capturelauncher.h
+        lumshotdialog.h
         draggablewidgetmaker.h
         imagelabel.h
         trayicon.h
@@ -37,6 +37,7 @@ target_sources(
         flameshot
         PRIVATE
         capturelauncher.cpp
+        lumshotdialog.cpp
         draggablewidgetmaker.cpp
         imagelabel.cpp
         trayicon.cpp

@@ -10,6 +10,7 @@
 // <http://www.gnu.org/licenses/old-licenses/library.txt>
 
 #include "capturewidget.h"
+#include "widgets/lumshotdialog.h"
 #include "config/cacheutils.h"
 #include "config/generalconf.h"
 #include "core/flameshot.h"
@@ -101,6 +102,7 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
     // else xywhTick keeps triggering when not needed
     m_xywhTimer.setSingleShot(true);
     setAttribute(Qt::WA_DeleteOnClose);
+    setWindowTitle(QStringLiteral("Lumshot"));
     setAttribute(Qt::WA_QuitOnClose, false);
     m_opacity = m_config.contrastOpacity();
     m_uiColor = m_config.uiColor();
@@ -308,7 +310,6 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
         OverlayMessage::push(m_helpMessage);
     }
 
-    initQuitPrompt();
 
     updateCursor();
 }
@@ -533,44 +534,21 @@ bool CaptureWidget::commitCurrentTool()
     return false;
 }
 
-void CaptureWidget::initQuitPrompt()
-{
-    m_quitPrompt = new QMessageBox;
-    makeChild(m_quitPrompt);
-
-    QString baseSheet = "QDialog { background-color: %1; }"
-                        "QLabel, QCheckBox { color: %2 }"
-                        "QPushButton { background-color: %1; color: %2 }";
-    QColor text = ColorUtils::colorIsDark(m_uiColor) ? Qt::white : Qt::black;
-    QString styleSheet = baseSheet.arg(m_uiColor.name(), text.name());
-
-    m_quitPrompt->setStyleSheet(styleSheet);
-    m_quitPrompt->setWindowTitle(tr("Quit Capture"));
-    m_quitPrompt->setText(tr("Are you sure you want to quit capture?"));
-    m_quitPrompt->setIcon(QMessageBox::Icon::Question);
-    m_quitPrompt->setStandardButtons(QMessageBox::Yes | QMessageBox::No);
-    m_quitPrompt->setDefaultButton(QMessageBox::No);
-
-    auto* check = new QCheckBox(tr("Do not show this again"));
-    m_quitPrompt->setCheckBox(check);
-
-    // Call show() first, otherwise the correct geometry cannot be fetched
-    // for centering the window on the screen
-    m_quitPrompt->show();
-    QRect position = m_quitPrompt->frameGeometry();
-    QScreen* currentScreen = QGuiAppCurrentScreen().currentScreen();
-    position.moveCenter(currentScreen->availableGeometry().center());
-    m_quitPrompt->move(position.topLeft());
-    m_quitPrompt->hide();
-
-    QObject::connect(check, &QCheckBox::clicked, [](bool checked) {
-        ConfigHandler().setShowQuitPrompt(!checked);
-    });
-}
-
 bool CaptureWidget::promptQuit()
 {
-    return m_quitPrompt->exec() == QMessageBox::Yes;
+    bool dontAskAgain = false;
+    const bool quit = LumshotDialog::ask(this,
+                                         QStringLiteral("sair"),
+                                         QStringLiteral("Sair da captura?"),
+                                         QStringLiteral("O que foi desenhado será perdido."),
+                                         QStringLiteral("Sair"),
+                                         QStringLiteral("Continuar"),
+                                         QStringLiteral("Não perguntar de novo"),
+                                         &dontAskAgain);
+    if (dontAskAgain) {
+        ConfigHandler().setShowQuitPrompt(false);
+    }
+    return quit;
 }
 
 bool CaptureWidget::isLabelingCounter() const
@@ -605,8 +583,18 @@ void CaptureWidget::deleteToolWidgetOrClose()
         // close CaptureWidget
         if (m_config.showQuitPrompt()) {
             // need to show prompt
-            if (m_quitPrompt->isHidden() && promptQuit()) {
-                close();
+            if (!m_quitPromptOpen) {
+                m_quitPromptOpen = true;
+                // The capture can be closed and deleted while the question waits
+                QPointer<CaptureWidget> self(this);
+                const bool quit = promptQuit();
+                if (!self) {
+                    return;
+                }
+                m_quitPromptOpen = false;
+                if (quit) {
+                    close();
+                }
             }
         } else {
             close();
@@ -811,14 +799,14 @@ void CaptureWidget::paintEvent(QPaintEvent* paintEvent)
 
     if (!isActiveWindow()) {
         drawErrorMessage(
-          tr("Flameshot has lost focus. Keyboard shortcuts won't "
-             "work until you click somewhere."),
+          QStringLiteral("O Lumshot perdeu o foco. Os atalhos de teclado voltam "
+                         "a funcionar depois de um clique na tela."),
           &painter);
     } else if (m_configError) {
         drawErrorMessage(ConfigHandler().errorMessage(), &painter);
     } else if (m_configErrorResolved) {
-        drawErrorMessage(tr("Configuration error resolved. Launch `flameshot "
-                            "gui` again to apply it."),
+        drawErrorMessage(QStringLiteral("Configuração corrigida. Abra a captura "
+                                        "de novo para usar."),
                          &painter);
     }
 }

@@ -135,7 +135,6 @@ private:
     void initShortcuts();
     void initButtons();
     void initHelpMessage();
-    void initQuitPrompt();
     void updateSizeIndicator();
     void updateCursor();
     void updateSelectionState();
@@ -203,7 +202,7 @@ private:
     QPointer<CaptureTool> m_activeTool;
     bool m_activeToolIsMoved;
     QPointer<QWidget> m_toolWidget;
-    QPointer<QMessageBox> m_quitPrompt;
+    bool m_quitPromptOpen = false;
 
     ButtonHandler* m_buttonHandler;
     UtilityPanel* m_panel;

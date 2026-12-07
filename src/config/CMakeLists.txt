@@ -5,7 +5,6 @@ target_sources(
           clickablelabel.cpp
           colorpickereditmode.cpp
           colorpickereditor.cpp
-          configerrordetails.cpp
           configresolver.cpp
           configwindow.cpp
           extendedslider.cpp

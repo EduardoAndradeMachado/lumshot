@@ -3,6 +3,7 @@
 #pragma once
 
 #include <QColor>
+#include <QIcon>
 #include <QString>
 
 class QComboBox;
@@ -30,5 +31,13 @@ QString comboStyle(bool dark);
 // The popup list is a separate window that does not inherit the style sheet
 // of the dialog, so the theme goes on the combo box itself
 void applyComboTheme(QComboBox* combo, bool dark);
+
+// The L of the brand, in the color that reads on the title bar
+QIcon windowIcon(bool dark);
+
+// Style sheet shared by the small Lumshot dialogs (errors, questions,
+// shortcut, about): object names title, hint, card, tile, keycap, primary
+// and secondary
+QString dialogStyle(bool dark);
 
 }

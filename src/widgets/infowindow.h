@@ -5,25 +5,17 @@
 
 #include <QWidget>
 
-QT_BEGIN_NAMESPACE
-namespace Ui {
-class InfoWindow;
-}
-QT_END_NAMESPACE
-
+// About Lumshot: version, system, license and the credit to Flameshot, which
+// the GPL asks to keep visible
 class InfoWindow : public QWidget
 {
     Q_OBJECT
 
 public:
     explicit InfoWindow(QWidget* parent = nullptr);
-    ~InfoWindow();
-
-private:
-    Ui::InfoWindow* ui;
 
 protected:
-    void keyPressEvent(QKeyEvent* event);
+    void keyPressEvent(QKeyEvent* event) override;
 
 private slots:
     void copyInfo();

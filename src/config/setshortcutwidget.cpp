@@ -2,62 +2,47 @@
 // SPDX-FileCopyrightText: 2020 Yurii Puchkov at Namecheap & Contributors
 
 #include "setshortcutwidget.h"
-#include "utils/globalvalues.h"
+#include "widgets/lumshotdialog.h"
 
-#include <QIcon>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLayout>
-#include <QPixmap>
 #include <QTimer>
 
 SetShortcutDialog::SetShortcutDialog(QDialog* parent,
-                                     const QString& shortcutName)
+                                     const QString& shortcutName,
+                                     const QString& actionTitle)
   : QDialog(parent)
 {
-    setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
-    setWindowIcon(QIcon(GlobalValues::iconPath()));
-    setWindowTitle(tr("Set Shortcut"));
+    setWindowTitle(QStringLiteral("Trocar atalho"));
+    LumshotDialog::style(this, 380);
     m_ks = QKeySequence();
 
     m_layout = new QVBoxLayout(this);
-    m_layout->setAlignment(Qt::AlignHCenter);
+    m_layout->setContentsMargins(22, 20, 22, 20);
+    m_layout->setSpacing(16);
+    m_layout->addWidget(LumshotDialog::header(
+      this,
+      QStringLiteral("lancador"),
+      actionTitle.isEmpty() ? QStringLiteral("Aperte a nova tecla")
+                            : QStringLiteral("Nova tecla para %1").arg(actionTitle),
+      QStringLiteral("Pode combinar com Ctrl, Shift ou Alt.")));
 
-    auto* infoTop = new QLabel(tr("Enter new shortcut to change "));
-    infoTop->setMargin(10);
-    infoTop->setAlignment(Qt::AlignCenter);
-    m_layout->addWidget(infoTop);
+    auto* waiting = new QLabel(QStringLiteral("Aguardando…"), this);
+    waiting->setObjectName(QStringLiteral("keycap"));
+    waiting->setAlignment(Qt::AlignCenter);
+    m_layout->addWidget(waiting, 0, Qt::AlignHCenter);
 
-    auto* infoIcon = new QLabel();
-    infoIcon->setAlignment(Qt::AlignCenter);
-    infoIcon->setPixmap(QPixmap(":/img/app/keyboard.svg"));
-    m_layout->addWidget(infoIcon);
-
-    m_layout->addWidget(infoIcon);
-
-    QString msg = "";
 #if defined(Q_OS_MACOS)
-    msg = tr(
-      "Press Esc to cancel or ⌘+Backspace to disable the keyboard shortcut.");
+    QString msg = QStringLiteral("Esc cancela · ⌘+Backspace remove o atalho");
 #else
-    msg =
-      tr("Press Esc to cancel or Backspace to disable the keyboard shortcut.");
+    QString msg = QStringLiteral("Esc cancela · Backspace remove o atalho");
 #endif
-
-    auto restartMessageAdded = false;
-    if (shortcutName == "TAKE_SCREENSHOT" && restartMessageAdded == false) {
-        msg +=
-          "\n" + tr("Flameshot must be restarted for changes to take effect.");
-        restartMessageAdded = true;
+    if (shortcutName == "TAKE_SCREENSHOT" || shortcutName == "SCREENSHOT_HISTORY") {
+        msg += QStringLiteral("\nA nova tecla vale depois de reiniciar o Lumshot.");
     }
-    if (shortcutName == "SCREENSHOT_HISTORY" && restartMessageAdded == false) {
-        msg +=
-          "\n" + tr("Flameshot must be restarted for changes to take effect.");
-        restartMessageAdded = true;
-    }
-
-    auto* infoBottom = new QLabel(msg);
-    infoBottom->setMargin(10);
+    auto* infoBottom = new QLabel(msg, this);
+    infoBottom->setObjectName(QStringLiteral("hint"));
     infoBottom->setAlignment(Qt::AlignCenter);
     m_layout->addWidget(infoBottom);
 
@@ -102,6 +87,7 @@ void SetShortcutDialog::keyReleaseEvent(QKeyEvent* event)
 {
     if (m_ks == QKeySequence(Qt::Key_Escape)) {
         reject();
+        return;
     }
     accept();
 }

@@ -61,6 +61,7 @@ void raiseAboveMenuBar(QWidget* widget)
 
 #include "config/cacheutils.h"
 #include "config/configresolver.h"
+#include "widgets/lumshotdialog.h"
 #include "config/configwindow.h"
 #include "core/qguiappcurrentscreen.h"
 #include "utils/abstractlogger.h"
@@ -209,8 +210,11 @@ CaptureWidget* Flameshot::gui(const CaptureRequest& req)
             QThread::msleep(delay);
         }
         if (0 == timeout) {
-            QMessageBox::warning(
-              nullptr, tr("Error"), tr("Unable to close active modal widgets"));
+            LumshotDialog::inform(
+              nullptr,
+              QStringLiteral("sobre"),
+              QStringLiteral("Não foi possível abrir a captura"),
+              QStringLiteral("Feche as outras janelas do Lumshot e tente de novo."));
             return nullptr;
         }
 
@@ -454,30 +458,21 @@ Flameshot::Origin Flameshot::origin()
  */
 bool Flameshot::resolveAnyConfigErrors()
 {
-    bool resolved = true;
     ConfigHandler confighandler;
-    if (!confighandler.checkUnrecognizedSettings() ||
-        !confighandler.checkSemantics()) {
-        auto* resolver = new ConfigResolver();
-        QObject::connect(
-          resolver, &ConfigResolver::rejected, [resolver, &resolved]() {
-              resolved = false;
-              resolver->deleteLater();
-              if (origin() == CLI) {
-                  exit(1);
-              }
-          });
-        QObject::connect(
-          resolver, &ConfigResolver::accepted, [resolver, &resolved]() {
-              resolved = true;
-              resolver->close();
-              resolver->deleteLater();
-              // Ensure that the dialog is closed before starting capture
-              qApp->processEvents();
-          });
-        resolver->exec();
-        qApp->processEvents();
+    if (confighandler.checkUnrecognizedSettings() &&
+        confighandler.checkSemantics()) {
+        return true;
     }
+    // On the heap and watched: a capture requested meanwhile closes and
+    // deletes every modal window, this one included
+    QPointer<ConfigResolver> resolver = new ConfigResolver();
+    const bool resolved = resolver->exec() == QDialog::Accepted && resolver;
+    delete resolver;
+    if (!resolved && origin() == CLI) {
+        exit(1);
+    }
+    // Let the dialog leave the screen before a capture grabs it
+    qApp->processEvents();
     return resolved;
 }
 
