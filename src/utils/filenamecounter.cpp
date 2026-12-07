@@ -18,13 +18,18 @@ QString timestampMarker()
 
 QString resolve(const QString& basePath, const QString& suffix)
 {
-    if (!basePath.contains(counterMarker())) {
+    // Only the file name is numbered: a folder may itself be called {n}
+    const qsizetype nameStart =
+      qMax(basePath.lastIndexOf('/'), basePath.lastIndexOf('\\')) + 1;
+    const QString folder = basePath.left(nameStart);
+    const QString name = basePath.mid(nameStart);
+    if (!name.contains(counterMarker())) {
         return basePath + suffix;
     }
     for (int number = 1;; ++number) {
-        QString candidate = basePath;
+        QString candidate = name;
         candidate.replace(counterMarker(), QString::number(number));
-        candidate += suffix;
+        candidate = folder + candidate + suffix;
         if (!QFileInfo::exists(candidate)) {
             return candidate;
         }

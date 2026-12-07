@@ -2,6 +2,7 @@
 
 #include "utils/filenamecounter.h"
 
+#include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
 #include <QTest>
@@ -59,6 +60,17 @@ private slots:
         touch(dir.path() + "/fixed.png");
         QCOMPARE(FileNameCounter::resolve(dir.path() + "/fixed", ".png"),
                  dir.path() + "/fixed.png");
+    }
+
+    // A folder may itself be called {n}; only the file name is numbered
+    void keepsTheMarkerInTheFolderName()
+    {
+        QTemporaryDir dir;
+        QVERIFY(QDir(dir.path()).mkdir("{n}"));
+        const QString folder = dir.path() + "/{n}";
+        QCOMPARE(FileNameCounter::resolve(folder + "/Screenshot_{n}", ".png"),
+                 folder + "/Screenshot_1.png");
+        QCOMPARE(FileNameCounter::resolve(folder + "/fixed", ".png"), folder + "/fixed.png");
     }
 
     void expandsTimestamp()
