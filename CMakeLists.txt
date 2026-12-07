@@ -211,3 +211,17 @@ else()
 endif()
 
 include(CPack)
+
+# Unit tests of the fork: cmake -DLUMSHOT_TESTS=ON, then ctest
+option(LUMSHOT_TESTS "Build the Lumshot unit tests" OFF)
+if(LUMSHOT_TESTS)
+  enable_testing()
+  find_package(Qt6 REQUIRED COMPONENTS Core Test)
+  add_executable(filenamecounter_test
+                 tests/filenamecounter_test.cpp
+                 src/utils/filenamecounter.cpp)
+  target_include_directories(filenamecounter_test PRIVATE src)
+  set_target_properties(filenamecounter_test PROPERTIES AUTOMOC ON)
+  target_link_libraries(filenamecounter_test PRIVATE Qt6::Core Qt6::Test)
+  add_test(NAME filenamecounter COMMAND filenamecounter_test)
+endif()

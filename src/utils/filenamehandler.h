@@ -13,6 +13,10 @@ public:
 
     QString parsedPattern();
     QString parseFilename(const QString& name);
+    // File name the pattern gives in that folder, with {n} already resolved
+    QString previewName(const QString& pattern,
+                        const QString& directory,
+                        const QString& format);
 
     QString properScreenshotPath(QString filename,
                                  const QString& format = QString());

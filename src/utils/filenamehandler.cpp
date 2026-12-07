@@ -4,8 +4,10 @@
 #include "filenamehandler.h"
 #include "utils/abstractlogger.h"
 #include "utils/confighandler.h"
+#include "utils/filenamecounter.h"
 #include "utils/strfparse.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <exception>
 #include <locale>
@@ -44,10 +46,20 @@ QString FileNameHandler::parseFilename(const QString& name)
     res =
       QString::fromStdString(strfparse::format_time_string(name.toStdString()));
 
+    res = FileNameCounter::expandTimestamp(res, QDateTime::currentSecsSinceEpoch());
+
     // add the parsed pattern in a correct format for the filesystem
     res = res.replace(QLatin1String("/"), QStringLiteral("⁄"))
             .replace(QLatin1String(":"), QLatin1String("-"));
     return res;
+}
+
+QString FileNameHandler::previewName(const QString& pattern,
+                                     const QString& directory,
+                                     const QString& format)
+{
+    const QString base = QDir(directory).absolutePath() + "/" + parseFilename(pattern);
+    return QFileInfo(FileNameCounter::resolve(base, "." + format)).fileName();
 }
 
 /**
@@ -85,15 +97,17 @@ QString FileNameHandler::properScreenshotPath(QString path,
                  .path();
     }
 
+    QString finalSuffix;
     if (!format.isEmpty()) {
         // Override suffix to match format
-        path += "." + format;
+        finalSuffix = "." + format;
     } else if (!suffix.isEmpty()) {
         // Leave the suffix as it was
-        path += "." + suffix;
+        finalSuffix = "." + suffix;
     } else {
-        path += ".png";
+        finalSuffix = QStringLiteral(".png");
     }
+    path = FileNameCounter::resolve(path, finalSuffix);
 
     if (!QFileInfo::exists(path)) {
         return path;
