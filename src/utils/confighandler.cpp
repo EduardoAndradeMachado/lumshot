@@ -37,7 +37,7 @@ bool verifyLaunchFile()
       "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
       QSettings::NativeFormat);
     bool res =
-      bootUpSettings.value("Flameshot").toString() ==
+      bootUpSettings.value("Lumshot").toString() ==
       QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
 #endif
     return res;
@@ -220,6 +220,27 @@ static QMap<QString, QSharedPointer<KeySequence>> recognizedShortcuts = {
 
 // CLASS CONFIGHANDLER
 
+#ifdef USE_PORTABLE_CONFIG
+namespace {
+// Builds before the rename kept the file as flameshot.ini next to the exe;
+// it is copied once so the settings carry over
+QString portableConfigPath()
+{
+    const QString folder = qApp->applicationDirPath();
+    const QString path = folder + QStringLiteral("/lumshot.ini");
+    static bool migrated = false;
+    if (!migrated) {
+        migrated = true;
+        const QString old = folder + QStringLiteral("/flameshot.ini");
+        if (!QFile::exists(path) && QFile::exists(old)) {
+            QFile::copy(old, path);
+        }
+    }
+    return path;
+}
+}
+#endif
+
 ConfigHandler::ConfigHandler()
 #ifndef USE_PORTABLE_CONFIG
   : m_settings(QSettings::IniFormat,
@@ -227,8 +248,7 @@ ConfigHandler::ConfigHandler()
                qApp->organizationName(),
                qApp->applicationName())
 #else
-  : m_settings(qApp->applicationDirPath() + "/flameshot.ini",
-               QSettings::IniFormat)
+  : m_settings(portableConfigPath(), QSettings::IniFormat)
 #endif
 {
     static bool firstInitialization = true;
@@ -345,18 +365,18 @@ void ConfigHandler::setStartupLaunch(const bool start)
     if (start) {
         QString app_path =
           QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
-        bootUpSettings.setValue("Flameshot", app_path);
+        bootUpSettings.setValue("Lumshot", app_path);
 
         // set application workdir
-        bootUpPath.beginGroup("flameshot.exe");
+        bootUpPath.beginGroup("lumshot.exe");
         bootUpPath.setValue("Path", QCoreApplication::applicationDirPath());
         bootUpPath.endGroup();
 
     } else {
-        bootUpSettings.remove("Flameshot");
+        bootUpSettings.remove("Lumshot");
 
         // remove application workdir
-        bootUpPath.beginGroup("flameshot.exe");
+        bootUpPath.beginGroup("lumshot.exe");
         bootUpPath.remove("");
         bootUpPath.endGroup();
     }

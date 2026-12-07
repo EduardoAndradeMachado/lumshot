@@ -104,7 +104,7 @@ AbstractLogger& AbstractLogger::attachNotificationPath(const QString& path)
 }
 
 /**
- * @brief Enable/disable message header (e.g. "flameshot: info:").
+ * @brief Enable/disable message header (e.g. "lumshot: info:").
  */
 AbstractLogger& AbstractLogger::enableMessageHeader(bool enable)
 {

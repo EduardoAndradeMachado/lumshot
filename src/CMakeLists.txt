@@ -87,7 +87,10 @@ if (WIN32)
         flameshot-cli
         PRIVATE
         windows-cli.cpp)
-    set_target_properties(flameshot-cli PROPERTIES OUTPUT_NAME "flameshot-cli")
+    set_target_properties(flameshot-cli PROPERTIES OUTPUT_NAME "lumshot-cli")
+    # Linux and macOS keep the flameshot name until their packaging (desktop
+    # entries, D-Bus service, bundle) is renamed too
+    set_target_properties(flameshot PROPERTIES OUTPUT_NAME "lumshot")
     target_link_options(flameshot-cli PRIVATE /SUBSYSTEM:CONSOLE)
     set_property(TARGET flameshot PROPERTY WIN32_EXECUTABLE true)
     # Getting error D8016 - /utf-8 automatically set by current cmake/msvc ?

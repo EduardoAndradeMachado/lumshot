@@ -11,9 +11,9 @@ $root = $PSScriptRoot
 $qt = 'C:\Qt\6.9.3\msvc2022_64'
 $vcvars = 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat'
 
-# O Flameshot só aceita uma instância: com a instalada aberta, o "gui" da cópia
+# O Lumshot só aceita uma instância: com a instalada aberta, o "gui" da cópia
 # de dev seria entregue a ela. Para voltar a usar a instalada: .\install.ps1
-Get-Process flameshot -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process lumshot -ErrorAction SilentlyContinue | Stop-Process -Force
 
 if (-not $NoBuild) {
     $configure = ''
@@ -25,4 +25,4 @@ if (-not $NoBuild) {
 }
 
 $env:PATH = "$qt\bin;" + $env:PATH
-Start-Process -FilePath "$root\build\src\flameshot.exe" -ArgumentList @('gui', '--region', $Region)
+Start-Process -FilePath "$root\build\src\lumshot.exe" -ArgumentList @('gui', '--region', $Region)
