@@ -7,9 +7,18 @@
 #include "core/flameshot.h"
 #include "core/qguiappcurrentscreen.h"
 #include "utils/globalvalues.h"
+#include "utils/lumshottheme.h"
 #include "utils/screenshotsaver.h"
 
+#include <QButtonGroup>
+#include <QComboBox>
+#include <QGridLayout>
 #include <QGuiApplication>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QVBoxLayout>
 #include <QMimeData>
 #include <QScreen>
 
@@ -25,11 +34,11 @@ CaptureLauncher::CaptureLauncher(QDialog* parent)
     qApp->installEventFilter(this); // see eventFilter()
     ui->setupUi(this);
     setAttribute(Qt::WA_DeleteOnClose);
-    setWindowIcon(QIcon(GlobalValues::iconPath()));
     bool ok;
+    applyLumshotLook();
 
     ui->captureType->insertItem(
-      1, tr("Rectangular Region"), CaptureRequest::GRAPHICAL_MODE);
+      1, QStringLiteral("Região"), CaptureRequest::GRAPHICAL_MODE);
 
 #if defined(Q_OS_MACOS)
     // Following to MacOS philosophy (one application cannot be displayed on
@@ -38,14 +47,13 @@ CaptureLauncher::CaptureLauncher(QDialog* parent)
       2, tr("Full Screen (Current Display)"), CaptureRequest::FULLSCREEN_MODE);
 #else
     ui->captureType->insertItem(
-      2, tr("Full Screen"), CaptureRequest::FULLSCREEN_MODE);
+      2, QStringLiteral("Tela inteira"), CaptureRequest::FULLSCREEN_MODE);
     const QList<QScreen*> screens = QGuiApplication::screens();
     for (int i = 0; i < screens.size(); ++i) {
         QScreen* screen = screens[i];
         QRect geom = screen->geometry();
-        QString monitorText = tr("Monitor %1: %2 (%3x%4)")
+        QString monitorText = QStringLiteral("Monitor %1 · %2×%3")
                                 .arg(i + 1)
-                                .arg(screen->name())
                                 .arg(geom.width())
                                 .arg(geom.height());
         ui->monitorSelection->addItem(monitorText, i);
@@ -68,12 +76,10 @@ CaptureLauncher::CaptureLauncher(QDialog* parent)
     }
 #endif
 
-    ui->delayTime->setSpecialValueText(tr("No Delay"));
+    ui->delayTime->setSpecialValueText(QStringLiteral("Sem atraso"));
     ui->launchButton->setFocus();
 
     ui->countdownLabel->setVisible(false);
-    ui->countdownLabel->setStyleSheet(
-      "QLabel { font-size: 24px; font-weight: bold;}");
     ui->countdownLabel->setAlignment(Qt::AlignCenter);
 
     // Connect countdown timer
@@ -87,7 +93,8 @@ CaptureLauncher::CaptureLauncher(QDialog* parent)
             static_cast<void (QSpinBox::*)(int)>(&QSpinBox::valueChanged),
             this,
             [this](int val) {
-                QString suffix = val == 1 ? tr(" second") : tr(" seconds");
+                QString suffix =
+                  val == 1 ? QStringLiteral(" segundo") : QStringLiteral(" segundos");
                 this->ui->delayTime->setSuffix(suffix);
             });
 
@@ -125,12 +132,17 @@ CaptureLauncher::CaptureLauncher(QDialog* parent)
             this,
             &CaptureLauncher::loadLastRegion);
 
-    ui->screenshotWidth->setMaximumWidth(70);
-    ui->screenshotHeight->setMaximumWidth(70);
-    ui->screenshotX->setMaximumWidth(70);
-    ui->screenshotY->setMaximumWidth(70);
+    setMinimumWidth(480);
+    // A short form: past this width the rows only stretch apart
+    setMaximumWidth(640);
+    segmentize(ui->captureType);
+    segmentize(ui->monitorSelection);
     adjustSize();
+    resize(520, height());
+    setFixedHeight(sizeHint().height());
     show();
+    raise();
+    activateWindow();
     // Call show() first, otherwise the correct geometry cannot be fetched
     // for centering the window on the screen
     QRect position = frameGeometry();
@@ -179,6 +191,197 @@ void CaptureLauncher::startCapture()
 
     connectCaptureSlots();
     Flameshot::instance()->requestCapture(req);
+}
+
+void CaptureLauncher::applyLumshotLook()
+{
+    const bool dark = LumshotTheme::systemIsDark();
+    const LumshotTheme::Palette p = LumshotTheme::palette(dark);
+    auto c = [](const QColor& color) { return color.name(); };
+
+    setWindowTitle(QStringLiteral("Modo de captura"));
+    setWindowIcon(QIcon(dark ? QStringLiteral(":img/app/lumshot-tray-dark.svg")
+                             : QStringLiteral(":img/app/lumshot-tray-light.svg")));
+    ui->modeLabel->setText(QStringLiteral("Modo de captura"));
+    ui->areaLabel->setText(QStringLiteral("Área"));
+    ui->delayLabel->setText(QStringLiteral("Atraso"));
+    ui->monitorLabel->setText(QStringLiteral("Monitor"));
+    ui->sizeLabel->setText(QStringLiteral("Região exata"));
+    ui->launchButton->setText(QStringLiteral("Capturar"));
+    ui->launchButton->setCursor(Qt::PointingHandCursor);
+    const QList<QPair<QLineEdit*, QString>> fields = {
+        { ui->screenshotWidth, QStringLiteral("Largura") },
+        { ui->screenshotHeight, QStringLiteral("Altura") },
+        { ui->screenshotX, QStringLiteral("X") },
+        { ui->screenshotY, QStringLiteral("Y") },
+    };
+    for (const auto& [field, name] : fields) {
+        field->setPlaceholderText(name);
+        field->setToolTip(name);
+        field->setAlignment(Qt::AlignCenter);
+    }
+    ui->launchButton->setObjectName(QStringLiteral("primary"));
+    ui->launchButton->setDefault(true);
+    ui->launchButton->setMinimumSize(140, 38);
+    rebuildLayout();
+
+    setStyleSheet(
+      QStringLiteral(
+        "QDialog { background: %1; }"
+        "QWidget { color: %2; font-size: 13px; }"
+        "QLabel { color: %3; }"
+        "QLabel#heading { color: %2; font-size: 16px; font-weight: 600; padding-bottom: 6px; }"
+        "QComboBox, QSpinBox, QLineEdit { border: 1px solid %4; border-radius: 7px;"
+        " padding: 6px 9px; background: %5; color: %2; min-height: 18px; }"
+        "QComboBox:focus, QSpinBox:focus, QLineEdit:focus { border-color: %6; }"
+        "QComboBox::drop-down { border: none; width: 24px; }"
+        "QComboBox::down-arrow { image: url(%7); width: 12px; height: 12px; }"
+        "QComboBox QAbstractItemView { background: %5; color: %2; border: 1px solid %4;"
+        " selection-background-color: %8; selection-color: %2; outline: none; }"
+        "QSpinBox::up-button, QSpinBox::down-button { width: 0; border: none; }"
+        "QPushButton#primary { background: %2; color: %1; border: none; border-radius: 8px;"
+        " padding: 9px 22px; font-weight: 600; font-size: 13.5px; }"
+        "QPushButton#secondary, QPushButton#step { background: %5; color: %2;"
+        " border: 1px solid %4; border-radius: 8px; padding: 8px 16px; }"
+        "QPushButton#step { padding: 0; font-size: 16px; min-width: 34px; max-width: 34px; min-height: 32px; }"
+        "QPushButton#secondary:hover, QPushButton#step:hover { background: %8; }"
+        "QLabel#caption { font-size: 11.5px; }"
+        "QPushButton#primary:hover { background: %9; }"
+        "QPushButton#primary:disabled { background: %4; color: %3; }"
+        "#segment { border: 1px solid %4; border-radius: 8px; background: %5; }"
+        "QPushButton#segOption { border: none; border-radius: 6px; padding: 6px 10px;"
+        " background: transparent; color: %3; }"
+        "QPushButton#segOption:hover { background: %8; color: %2; }"
+        "QPushButton#segOption:checked { background: %2; color: %1; font-weight: 600; }")
+        .arg(c(p.paper), c(p.ink), c(p.muted), c(p.field), c(p.card), c(p.accent),
+             dark ? QStringLiteral(":img/material/white/menu-seta-baixo.svg")
+                  : QStringLiteral(":img/material/black/menu-seta-baixo.svg"),
+             c(p.hover))
+        .arg(dark ? QStringLiteral("#ffffff") : QStringLiteral("#333333")));
+    ui->countdownLabel->setStyleSheet(
+      QStringLiteral("QLabel { font-size: 28px; font-weight: 700; color: %1; }").arg(c(p.accent)));
+}
+
+// The .ui layout packs everything tight; rebuilt as label/field rows with
+// room, a stepper for the delay and the actions at the bottom right
+void CaptureLauncher::rebuildLayout()
+{
+    delete layout();
+    ui->modeLabel->hide();
+
+    auto* root = new QVBoxLayout(this);
+    root->setContentsMargins(24, 20, 24, 20);
+    root->setSpacing(14);
+
+    auto* form = new QGridLayout();
+    form->setHorizontalSpacing(16);
+    form->setVerticalSpacing(12);
+    form->setColumnMinimumWidth(0, 96);
+    form->setColumnStretch(1, 1);
+    int row = 0;
+    form->addWidget(ui->areaLabel, row, 0);
+    form->addWidget(ui->captureType, row++, 1);
+    form->addWidget(ui->monitorLabel, row, 0);
+    form->addWidget(ui->monitorSelection, row++, 1);
+
+    auto* stepper = new QHBoxLayout();
+    stepper->setSpacing(6);
+    auto* less = new QPushButton(QStringLiteral("−"), this);
+    auto* more = new QPushButton(QStringLiteral("+"), this);
+    for (auto* button : { less, more }) {
+        button->setObjectName(QStringLiteral("step"));
+        button->setCursor(Qt::PointingHandCursor);
+        button->setFocusPolicy(Qt::NoFocus);
+    }
+    connect(less, &QPushButton::clicked, ui->delayTime, &QSpinBox::stepDown);
+    connect(more, &QPushButton::clicked, ui->delayTime, &QSpinBox::stepUp);
+    ui->delayTime->setAlignment(Qt::AlignCenter);
+    stepper->addWidget(less);
+    stepper->addWidget(ui->delayTime, 1);
+    stepper->addWidget(more);
+    form->addWidget(ui->delayLabel, row, 0);
+    form->addLayout(stepper, row++, 1);
+
+    auto* region = new QGridLayout();
+    region->setHorizontalSpacing(6);
+    region->setVerticalSpacing(3);
+    const QList<QPair<QLineEdit*, QString>> fields = {
+        { ui->screenshotWidth, QStringLiteral("Largura") },
+        { ui->screenshotHeight, QStringLiteral("Altura") },
+        { ui->screenshotX, QStringLiteral("X") },
+        { ui->screenshotY, QStringLiteral("Y") },
+    };
+    for (int i = 0; i < fields.size(); ++i) {
+        auto* caption = new QLabel(fields.at(i).second, this);
+        caption->setObjectName(QStringLiteral("caption"));
+        caption->setAlignment(Qt::AlignCenter);
+        fields.at(i).first->setMaximumWidth(QWIDGETSIZE_MAX);
+        region->addWidget(caption, 0, i);
+        region->addWidget(fields.at(i).first, 1, i);
+        // The captions come and go with the fields
+        connect(ui->captureType, &QComboBox::currentIndexChanged, caption, [this, caption]() {
+            caption->setVisible(ui->captureType->currentData().toInt() ==
+                                CaptureRequest::GRAPHICAL_MODE);
+        });
+    }
+    form->addWidget(ui->sizeLabel, row, 0, Qt::AlignBottom);
+    form->addLayout(region, row++, 1);
+    root->addLayout(form);
+
+    root->addWidget(ui->countdownLabel);
+    root->addSpacing(4);
+
+    auto* actions = new QHBoxLayout();
+    actions->setSpacing(8);
+    actions->addStretch();
+    auto* cancel = new QPushButton(QStringLiteral("Cancelar"), this);
+    cancel->setObjectName(QStringLiteral("secondary"));
+    cancel->setCursor(Qt::PointingHandCursor);
+    cancel->setMinimumHeight(38);
+    connect(cancel, &QPushButton::clicked, this, &QDialog::close);
+    actions->addWidget(cancel);
+    actions->addWidget(ui->launchButton);
+    root->addLayout(actions);
+
+    // The height is always that of the rows, so the actions sit right below
+    // them; refit once the region rows have been hidden or shown
+    connect(ui->captureType, &QComboBox::currentIndexChanged, this, [this]() {
+        QTimer::singleShot(0, this, [this]() { setFixedHeight(sizeHint().height()); });
+    });
+}
+
+// Few options read better side by side than in a drop-down list; the combo
+// box stays, hidden, as the source the capture code reads
+void CaptureLauncher::segmentize(QComboBox* combo)
+{
+    auto* box = new QWidget(this);
+    box->setObjectName(QStringLiteral("segment"));
+    box->setAttribute(Qt::WA_StyledBackground);
+    auto* boxLayout = new QHBoxLayout(box);
+    boxLayout->setContentsMargins(2, 2, 2, 2);
+    boxLayout->setSpacing(2);
+    auto* group = new QButtonGroup(box);
+    for (int i = 0; i < combo->count(); ++i) {
+        auto* option = new QPushButton(combo->itemText(i), box);
+        option->setObjectName(QStringLiteral("segOption"));
+        option->setCheckable(true);
+        option->setCursor(Qt::PointingHandCursor);
+        option->setMinimumHeight(30);
+        group->addButton(option, i);
+        boxLayout->addWidget(option, 1);
+    }
+    if (QAbstractButton* current = group->button(combo->currentIndex())) {
+        current->setChecked(true);
+    }
+    connect(group, &QButtonGroup::idClicked, combo, &QComboBox::setCurrentIndex);
+    connect(combo, &QComboBox::currentIndexChanged, group, [group](int index) {
+        if (QAbstractButton* button = group->button(index)) {
+            button->setChecked(true);
+        }
+    });
+    box->setVisible(!combo->isHidden());
+    layout()->replaceWidget(combo, box, Qt::FindChildrenRecursively);
+    combo->hide();
 }
 
 void CaptureLauncher::loadLastRegion()

@@ -26,6 +26,9 @@ target_sources(
           colorutils.cpp
           history.cpp
           strfparse.cpp
+          toolcolors.cpp
+          filenamecounter.cpp
+          lumshottheme.cpp
 )
 
 IF (UNIX AND NOT APPLE)

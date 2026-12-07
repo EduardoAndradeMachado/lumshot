@@ -27,6 +27,9 @@ private:
     void connectCaptureSlots() const;
     void disconnectCaptureSlots() const;
     void updateCountdown();
+    void applyLumshotLook();
+    void rebuildLayout();
+    void segmentize(class QComboBox* combo);
 
 private slots:
     void startCapture();

@@ -98,6 +98,8 @@ public:
                          setDrawCircleCounterOutline,
                          bool)
     CONFIG_GETTER_SETTER(drawPixelateSize, setDrawPixelateSize, int)
+    CONFIG_GETTER_SETTER(toolColors, setToolColors, QString)
+    CONFIG_GETTER_SETTER(recentColors, setRecentColors, QString)
     CONFIG_GETTER_SETTER(drawRectangleSize, setDrawRectangleSize, int)
     CONFIG_GETTER_SETTER(drawMarkerSize, setDrawMarkerSize, int)
     CONFIG_GETTER_SETTER(keepOpenAppLauncher, setKeepOpenAppLauncher, bool)
