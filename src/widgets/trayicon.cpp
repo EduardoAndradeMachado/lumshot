@@ -165,10 +165,9 @@ TrayIcon::TrayIcon(QObject* parent)
 
     if (ConfigHandler().showStartupLaunchMessage()) {
         showMessage(
-          "Flameshot",
-          QObject::tr(
-            "Hello, I'm here! Click icon in the tray to take a screenshot or "
-            "click with a right button to see more options."),
+          QStringLiteral("Lumshot"),
+          QStringLiteral("Estou aqui! Aperte Print para capturar ou clique com o "
+                         "botão direito no ícone para ver as opções."),
           icon,
           3000);
     }

@@ -742,8 +742,7 @@ void ConfigHandler::setErrorState(bool error) const
         AbstractLogger::error() << msg;
         emit getInstance()->error();
     } else if (hadError && !m_hasError) {
-        auto msg =
-          tr("You have successfully resolved the configuration error.");
+        auto msg = QStringLiteral("A configuração foi corrigida.");
         AbstractLogger::info() << msg;
         emit getInstance()->errorResolved();
     }
@@ -766,8 +765,8 @@ bool ConfigHandler::hasError() const
 /// Error message that can be used by other classes as well
 QString ConfigHandler::errorMessage() const
 {
-    return tr(
-      "The configuration contains an error. Open configuration to resolve.");
+    return QStringLiteral(
+      "A configuração tem um erro. Abra a Configuração para corrigir.");
 }
 
 void ConfigHandler::ensureFileWatched() const

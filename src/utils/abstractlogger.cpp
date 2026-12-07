@@ -130,9 +130,13 @@ QString AbstractLogger::messageHeader(Channel channel, Target target)
     }
 
     if (target == Notification) {
-        messageChannel[0] = messageChannel[0].toUpper();
-        return "Flameshot " + messageChannel;
-    } else {
-        return "flameshot: " + messageChannel + ": ";
+        if (channel == Warning) {
+            return QStringLiteral("Lumshot · aviso");
+        }
+        if (channel == Error) {
+            return QStringLiteral("Lumshot · erro");
+        }
+        return QStringLiteral("Lumshot");
     }
+    return "lumshot: " + messageChannel + ": ";
 }

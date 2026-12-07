@@ -16,8 +16,9 @@ int GlobalValues::buttonBaseSize()
 
 QString GlobalValues::versionInfo()
 {
-    return QStringLiteral("Flameshot " APP_VERSION " (" FLAMESHOT_GIT_HASH ")"
-                          "\nCompiled with Qt " QT_VERSION_STR);
+    return QStringLiteral("Lumshot " APP_VERSION " (" FLAMESHOT_GIT_HASH ")"
+                          "\nBaseado no Flameshot 15.0.0"
+                          "\nCompilado com Qt " QT_VERSION_STR);
 }
 
 QString GlobalValues::iconPath()
@@ -25,7 +26,7 @@ QString GlobalValues::iconPath()
 #if USE_MONOCHROME_ICON
     return QString(":img/app/flameshot.monochrome.svg");
 #else
-    return { ":img/app/flameshot.svg" };
+    return { ":img/app/lumshot.svg" };
 #endif
 }
 
@@ -34,7 +35,7 @@ QString GlobalValues::iconPathPNG()
 #if USE_MONOCHROME_ICON
     return QString(":img/app/flameshot.monochrome.png");
 #else
-    return { ":img/app/flameshot.png" };
+    return { ":img/app/lumshot.png" };
 #endif
 }
 
@@ -52,6 +53,6 @@ QString GlobalValues::trayIconPath()
     return { ":img/app/flameshot.monochrome.png" };
 #endif
 #else
-    return { ":img/app/flameshot.png" };
+    return { ":img/app/lumshot.png" };
 #endif
 }
