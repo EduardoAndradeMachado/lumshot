@@ -34,6 +34,7 @@ class QScreen;
 class QShortcut;
 class QNetworkAccessManager;
 class QNetworkReply;
+class ColorPalettePopup;
 class ColorPicker;
 class NotifierBox;
 class HoverEventFilter;
@@ -118,6 +119,14 @@ private:
     void uncheckActiveTool();
     int selectToolItemAtPos(const QPoint& pos);
     void showColorPicker(const QPoint& pos);
+    void showColorPalette();
+    // A color chosen by the user: recolors the selected object or becomes
+    // the color of the active tool
+    void pickColor(const QColor& c);
+    void applyColorToAllTools(const QColor& c);
+    void applyActiveToolColor();
+    void refreshToolColorDots();
+    bool isLabelingCounter() const;
     bool startDrawObjectTool(const QPoint& pos);
     QPointer<CaptureTool> activeToolObject();
     void initContext(bool fullscreen, const CaptureRequest& req);
@@ -200,6 +209,8 @@ private:
     UtilityPanel* m_panel;
     SidePanelWidget* m_sidePanel;
     ColorPicker* m_colorPicker;
+    CaptureToolButton* m_colorButton = nullptr;
+    ColorPalettePopup* m_colorPalette = nullptr;
     ConfigHandler m_config;
     NotifierBox* m_notifierBox;
     HoverEventFilter* m_eventFilter;

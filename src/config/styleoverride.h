@@ -12,6 +12,8 @@ class StyleOverride : public QProxyStyle
 {
     Q_OBJECT
 public:
+    using QProxyStyle::QProxyStyle;
+
     int styleHint(StyleHint hint,
                   const QStyleOption* option = Q_NULLPTR,
                   const QWidget* widget = Q_NULLPTR,

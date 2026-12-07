@@ -54,7 +54,10 @@ QString CaptureButton::styleSheet() const
                         "padding: 0; }"
                         "CaptureButton:hover { background-color: %2; }"
                         "CaptureButton:pressed:!hover { "
-                        "background-color: %1; }";
+                        "background-color: %1; }"
+                        "QToolTip { background-color: #111111; color: #ffffff;"
+                        "border: 1px solid #3c3c3c; border-radius: 3px;"
+                        "padding: 1px 5px; font-size: 12px; }";
     // define color when mouse is hovering
     QColor contrast = ColorUtils::contrastColor(m_mainColor);
     // foreground color
@@ -62,7 +65,7 @@ QString CaptureButton::styleSheet() const
 
     return baseSheet.arg(m_mainColor.name(),
                          contrast.name(),
-                         QString::number(GlobalValues::buttonBaseSize() / 2),
+                         QStringLiteral("3px"),
                          color.name());
 }
 

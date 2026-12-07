@@ -387,12 +387,22 @@ void SelectionWidget::paintEvent(QPaintEvent*)
     if (!p.isActive()) {
         return;
     }
-    p.setPen(m_color);
-    p.drawRect(rect() + QMargins(0, 0, -1, -1));
-    p.setRenderHint(QPainter::Antialiasing);
-    p.setBrush(m_color);
-    for (auto rectangle : handlerAreas()) {
-        p.drawEllipse(rectangle);
+    // White dashes over a black line stay visible on any background
+    const QRect border = rect() + QMargins(0, 0, -1, -1);
+    p.setPen(QPen(Qt::black, 1));
+    p.drawRect(border);
+    QPen dashes(Qt::white, 1, Qt::CustomDashLine);
+    dashes.setDashPattern({ 4, 4 });
+    p.setPen(dashes);
+    p.drawRect(border);
+
+    p.setPen(QPen(Qt::black, 1));
+    p.setBrush(Qt::white);
+    const int handleSide = 7;
+    for (const QRect& area : handlerAreas()) {
+        QRect handle(0, 0, handleSide, handleSide);
+        handle.moveCenter(area.center());
+        p.drawRect(handle);
     }
 }
 

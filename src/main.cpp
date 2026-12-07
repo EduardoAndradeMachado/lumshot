@@ -32,6 +32,7 @@
 #include <QLibraryInfo>
 #include <QNetworkProxyFactory>
 #include <QSharedMemory>
+#include <QStyleFactory>
 #include <QTimer>
 #include <QTranslator>
 
@@ -189,7 +190,9 @@ void configureApp(bool gui, QTranslator& translator, QTranslator& qtTranslator)
 {
     if (gui) {
 #if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
-        QApplication::setStyle("Fusion"); // Supports dark scheme on Win 10/11
+        // Fusion supports the dark scheme on Win 10/11
+        QApplication::setStyle(
+          new StyleOverride(QStyleFactory::create(QStringLiteral("Fusion"))));
 #else
         QApplication::setStyle(new StyleOverride);
 #endif

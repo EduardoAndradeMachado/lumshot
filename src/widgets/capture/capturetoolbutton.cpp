@@ -6,10 +6,12 @@
 #include "tools/toolfactory.h"
 #include "utils/confighandler.h"
 #include "utils/globalvalues.h"
+#include "utils/toolcolors.h"
 
 #include <QApplication>
 #include <QIcon>
 #include <QMouseEvent>
+#include <QPainter>
 #include <QPropertyAnimation>
 #include <QToolTip>
 
@@ -46,12 +48,9 @@ void CaptureToolButton::initButton()
     }
     m_tool = ToolFactory().CreateTool(m_buttonType, this);
 
-    resize(GlobalValues::buttonBaseSize(), GlobalValues::buttonBaseSize());
-    setMask(QRegion(QRect(-1,
-                          -1,
-                          GlobalValues::buttonBaseSize() + 2,
-                          GlobalValues::buttonBaseSize() + 2),
-                    QRegion::Ellipse));
+    resize(sideLength(), sideLength());
+    // The toolbar panel behind the buttons carries the shadow
+    setGraphicsEffect(nullptr);
 
     // Set a tooltip showing a shortcut in parentheses (if there is a shortcut)
     QString tooltip = m_tool->description();
@@ -72,13 +71,18 @@ void CaptureToolButton::initButton()
     m_emergeAnimation->setDuration(80);
     m_emergeAnimation->setStartValue(QSize(0, 0));
     m_emergeAnimation->setEndValue(
-      QSize(GlobalValues::buttonBaseSize(), GlobalValues::buttonBaseSize()));
+      QSize(sideLength(), sideLength()));
 }
 
 void CaptureToolButton::updateIcon()
 {
     setIcon(icon());
-    setIconSize(size() * 0.6);
+    setIconSize(size() * 2 / 3);
+}
+
+int CaptureToolButton::sideLength()
+{
+    return 24;
 }
 
 const QList<CaptureTool::Type>& CaptureToolButton::getIterableButtonTypes()
@@ -102,6 +106,22 @@ void CaptureToolButton::mousePressEvent(QMouseEvent* e)
         emit pressedButtonRightClick(this);
         emit pressed();
     }
+}
+
+// A small dot in the corner shows the color each drawing tool will use
+void CaptureToolButton::paintEvent(QPaintEvent* e)
+{
+    CaptureButton::paintEvent(e);
+    if (!ToolColors::usesColor(m_buttonType)) {
+        return;
+    }
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(QPen(QColor(0, 0, 0, 110), 1));
+    painter.setBrush(ToolColors::color(m_buttonType));
+    const qreal side = 4;
+    painter.drawEllipse(
+      QRectF(width() - side - 2, height() - side - 2, side, side));
 }
 
 void CaptureToolButton::animatedShow()
@@ -128,8 +148,6 @@ void CaptureToolButton::setColor(const QColor& c)
     updateIcon();
 }
 
-QColor CaptureToolButton::m_mainColor;
-
 static std::map<CaptureTool::Type, int> buttonTypeOrder
 {
     { CaptureTool::TYPE_PENCIL, 0 }, { CaptureTool::TYPE_DRAWER, 1 },
@@ -137,7 +155,7 @@ static std::map<CaptureTool::Type, int> buttonTypeOrder
       { CaptureTool::TYPE_RECTANGLE, 4 }, { CaptureTool::TYPE_CIRCLE, 5 },
       { CaptureTool::TYPE_MARKER, 6 }, { CaptureTool::TYPE_TEXT, 7 },
       { CaptureTool::TYPE_PIXELATE, 8 }, { CaptureTool::TYPE_INVERT, 9 },
-      { CaptureTool::TYPE_CIRCLECOUNT, 10 },
+      { CaptureTool::TYPE_CIRCLECOUNT, 10 }, { CaptureTool::TYPE_COLOR, 11 },
       { CaptureTool::TYPE_MOVESELECTION, 12 }, { CaptureTool::TYPE_UNDO, 13 },
       { CaptureTool::TYPE_REDO, 14 }, { CaptureTool::TYPE_COPY, 15 },
       { CaptureTool::TYPE_SAVE, 16 },
@@ -170,7 +188,7 @@ QList<CaptureTool::Type> CaptureToolButton::iterableButtonTypes = {
     CaptureTool::TYPE_MARKER,        CaptureTool::TYPE_TEXT,
     CaptureTool::TYPE_CIRCLECOUNT,   CaptureTool::TYPE_PIXELATE,
     CaptureTool::TYPE_INVERT,        CaptureTool::TYPE_MOVESELECTION,
-    CaptureTool::TYPE_UNDO,          CaptureTool::TYPE_REDO,
+    CaptureTool::TYPE_COLOR,         CaptureTool::TYPE_UNDO,          CaptureTool::TYPE_REDO,
     CaptureTool::TYPE_COPY,          CaptureTool::TYPE_SAVE,
     CaptureTool::TYPE_EXIT,
 #ifdef ENABLE_IMGUR

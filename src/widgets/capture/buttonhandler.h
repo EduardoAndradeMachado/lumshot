@@ -5,13 +5,16 @@
 
 #include "capturetoolbutton.h"
 #include <QObject>
-#include <QRegion>
+#include <QRect>
 #include <QVector>
 
 class CaptureToolButton;
-class QRect;
+class QFrame;
 class QPoint;
 
+// Lays the buttons out as two toolbars attached to the selection: a vertical
+// column with the final actions (copy, save... exit last) and a horizontal row
+// with the drawing tools.
 class ButtonHandler : public QObject
 {
     Q_OBJECT
@@ -19,8 +22,6 @@ public:
     ButtonHandler(const QVector<CaptureToolButton*>&,
                   QObject* parent = nullptr);
     explicit ButtonHandler(QObject* parent = nullptr);
-
-    void hideSectionUnderMouse(const QPoint& p);
 
     bool isVisible() const;
     bool buttonsAreInside() const;
@@ -37,43 +38,27 @@ public slots:
     void show();
 
 private:
-    QVector<QPoint> horizontalPoints(const QPoint& center,
-                                     const int elements,
-                                     const bool leftToRight) const;
-    QVector<QPoint> verticalPoints(const QPoint& center,
-                                   const int elements,
-                                   const bool upToDown) const;
-
-    int calculateShift(int elements, bool reverse) const;
-
-    QRect intersectWithAreas(const QRect& rect);
+    QRect screenAreaFor(const QRect& selection) const;
+    QRect placeColumn(const QRect& selection, const QRect& area, QSize size);
+    QRect placeRow(const QRect& selection,
+                   const QRect& area,
+                   QSize size,
+                   const QRect& avoid);
+    QSize barSize(int count, Qt::Orientation orientation) const;
+    void layoutBar(const QVector<CaptureToolButton*>& buttons,
+                   QFrame* panel,
+                   const QRect& bar,
+                   Qt::Orientation orientation);
+    QFrame* createPanel(QWidget* parent);
 
     QVector<CaptureToolButton*> m_vectorButtons;
+    QVector<CaptureToolButton*> m_toolButtons;
+    QVector<CaptureToolButton*> m_actionButtons;
+    QFrame* m_toolPanel = nullptr;
+    QFrame* m_actionPanel = nullptr;
 
     QVector<QRect> m_screenRegions;
 
-    QRect m_selection;
-
-    int m_separator;
-    int m_buttonExtendedSize;
-    int m_buttonBaseSize;
-
-    bool m_buttonsAreInside;
-    bool m_blockedRight;
-    bool m_blockedLeft;
-    bool m_blockedBotton;
-    bool m_blockedTop;
-    bool m_oneHorizontalBlocked;
-    bool m_horizontalyBlocked;
-    bool m_allSidesBlocked;
-
-    // aux methods
-    void init();
-    void resetRegionTrack();
-    void updateBlockedSides();
-    void expandSelection();
-    void positionButtonsInside(int index);
-    void ensureSelectionMinimumSize();
-    void moveButtonsToPoints(const QVector<QPoint>& points, int& index);
-    void adjustHorizontalCenter(QPoint& center);
+    int m_buttonSize = 0;
+    bool m_buttonsAreInside = false;
 };

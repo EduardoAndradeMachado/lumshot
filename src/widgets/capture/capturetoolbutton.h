@@ -23,6 +23,7 @@ public:
 
     static const QList<CaptureTool::Type>& getIterableButtonTypes();
     static int getPriorityByButton(CaptureTool::Type);
+    static int sideLength();
 
     QString name() const;
     QString description() const;
@@ -31,9 +32,11 @@ public:
 
     void setColor(const QColor& c);
     void animatedShow();
+    void updateIcon();
 
 protected:
     void mousePressEvent(QMouseEvent* e) override;
+    void paintEvent(QPaintEvent* e) override;
     static QList<CaptureTool::Type> iterableButtonTypes;
 
     CaptureTool* m_tool;
@@ -48,8 +51,8 @@ private:
 
     QPropertyAnimation* m_emergeAnimation;
 
-    static QColor m_mainColor;
+    // Per button: the active one is dark while the others are light
+    QColor m_mainColor;
 
     void initButton();
-    void updateIcon();
 };

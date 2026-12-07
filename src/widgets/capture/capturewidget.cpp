@@ -18,6 +18,8 @@
 #include "utils/abstractlogger.h"
 #include "utils/screengrabber.h"
 #include "utils/screenshotsaver.h"
+#include "widgets/capture/colorpalettepopup.h"
+#include "utils/toolcolors.h"
 #include "widgets/capture/colorpicker.h"
 #include "widgets/capture/hovereventfilter.h"
 #include "widgets/capture/modificationcommand.h"
@@ -205,7 +207,14 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
     }
 
     QVector<QRect> areas;
-    if (m_context.fullscreen) {
+#if defined(Q_OS_WIN)
+    if (m_context.fullscreen && selectedScreen == nullptr) {
+        for (QScreen* const screen : QGuiApplication::screens()) {
+            areas.append(screen->geometry().translated(-topLeft));
+        }
+    } else
+#endif
+      if (m_context.fullscreen) {
         // Always display on a single screen, normalized to (0, 0)
         QScreen* screenForAreas = selectedScreen;
         if (!screenForAreas) {
@@ -248,7 +257,10 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
             this,
             [this](const QColor& c) {
                 m_context.mousePos = mapFromGlobal(QCursor::pos());
-                setDrawColor(c);
+                // The wheel has only opaque colors; keep the tool's opacity
+                QColor color = c;
+                color.setAlpha(m_context.color.alpha());
+                pickColor(color);
             });
     m_colorPicker->hide();
 
@@ -385,6 +397,9 @@ void CaptureWidget::initButtons()
         }
 
         m_tools[t] = b->tool();
+        if (t == CaptureTool::TYPE_COLOR) {
+            m_colorButton = b;
+        }
 
         connect(b->tool(),
                 &CaptureTool::requestAction,
@@ -558,9 +573,20 @@ bool CaptureWidget::promptQuit()
     return m_quitPrompt->exec() == QMessageBox::Yes;
 }
 
+bool CaptureWidget::isLabelingCounter() const
+{
+    return m_activeTool && m_toolWidget &&
+           m_activeTool->type() == CaptureTool::TYPE_CIRCLECOUNT;
+}
+
 void CaptureWidget::deleteToolWidgetOrClose()
 {
-    if (m_activeButton != nullptr) {
+    if (isLabelingCounter()) {
+        // Ends the label but keeps the counter tool selected
+        commitCurrentTool();
+        drawToolsData();
+        updateLayersPanel();
+    } else if (m_activeButton != nullptr) {
         uncheckActiveTool();
     } else if (m_panel->activeLayerIndex() >= 0) {
         // remove active tool selection
@@ -677,72 +703,13 @@ void CaptureWidget::paintEvent(QPaintEvent* paintEvent)
     if (m_xywhDisplay ||                           // clause 1: xywh display
         m_displayGrid ||                           // clause 2: display grid
         (m_activeTool && m_mouseIsClicked) ||      // clause 3: tool/click
+        isLabelingCounter() ||                     // clause 3b: counter label
         (m_previewEnabled && activeButtonTool() && // clause 4: mouse preview
          m_activeButton->tool()->showMousePreview())) {
         painter.save();
         save = true;
     }
     painter.drawPixmap(0, 0, m_context.screenshot);
-    if (m_selection && m_xywhDisplay) {
-        const QRect& selection = m_selection->geometry().normalized();
-        const qreal scale = m_context.screenshot.devicePixelRatio();
-        QRect xybox;
-        QFontMetrics fm = painter.fontMetrics();
-
-        QString xy =
-          QString("%1x%2+%3+%4")
-            .arg(QString::number(static_cast<int>(selection.width() * scale)),
-                 QString::number(static_cast<int>(selection.height() * scale)),
-                 QString::number(static_cast<int>(selection.left() * scale)),
-                 QString::number(static_cast<int>(selection.top() * scale)));
-
-        xybox = fm.boundingRect(xy);
-        // the small numbers here are just margins so the text doesn't
-        // smack right up to the box; they aren't critical and the box
-        // size itself is tied to the font metrics
-        xybox.adjust(0, 0, 10, 12);
-        // in anticipation of making the position adjustable
-        int x0, y0;
-        // Move these to header
-
-        switch (position) {
-            case GeneralConf::xywh_top_left:
-                x0 = selection.left();
-                y0 = selection.top();
-                break;
-            case GeneralConf::xywh_bottom_left:
-                x0 = selection.left();
-                y0 = selection.bottom() - xybox.height();
-                break;
-            case GeneralConf::xywh_top_right:
-                x0 = selection.right() - xybox.width();
-                y0 = selection.top();
-                break;
-            case GeneralConf::xywh_bottom_right:
-                x0 = selection.right() - xybox.width();
-                y0 = selection.bottom() - xybox.height();
-                break;
-            case GeneralConf::xywh_center:
-            default:
-                x0 = selection.left() + (selection.width() - xybox.width()) / 2;
-                y0 =
-                  selection.top() + (selection.height() - xybox.height()) / 2;
-        }
-
-        QColor uicolor = ConfigHandler().uiColor();
-        uicolor.setAlpha(200);
-        painter.fillRect(
-          x0, y0, xybox.width(), xybox.height(), QBrush(uicolor));
-        painter.setPen(ColorUtils::colorIsDark(uicolor) ? Qt::white
-                                                        : Qt::black);
-        painter.drawText(x0,
-                         y0,
-                         xybox.width(),
-                         xybox.height(),
-                         Qt::AlignVCenter | Qt::AlignHCenter,
-                         xy);
-    }
-
     if (m_displayGrid) {
         QColor uicolor = ConfigHandler().uiColor();
         uicolor.setAlpha(100);
@@ -767,7 +734,8 @@ void CaptureWidget::paintEvent(QPaintEvent* paintEvent)
         }
     }
 
-    if (m_activeTool && m_mouseIsClicked) {
+    // A counter stays active while its label is typed, after the release
+    if (m_activeTool && (m_mouseIsClicked || isLabelingCounter())) {
         m_activeTool->process(painter, m_context.screenshot);
     } else if (m_previewEnabled && activeButtonTool() &&
                m_activeButton->tool()->showMousePreview()) {
@@ -777,6 +745,69 @@ void CaptureWidget::paintEvent(QPaintEvent* paintEvent)
         painter.restore();
     // draw inactive region
     drawInactiveRegion(&painter);
+
+    if (m_selection && m_xywhDisplay) {
+        const QRect& selection = m_selection->geometry().normalized();
+        const qreal scale = m_context.screenshot.devicePixelRatio();
+        QRect xybox;
+        painter.save();
+        QFont labelFont = painter.font();
+        labelFont.setBold(true);
+        labelFont.setPixelSize(11);
+        painter.setFont(labelFont);
+        QFontMetrics fm = painter.fontMetrics();
+
+        QString xy =
+          QString("%1x%2").arg(
+            QString::number(static_cast<int>(selection.width() * scale)),
+            QString::number(static_cast<int>(selection.height() * scale)));
+
+        xybox = fm.boundingRect(xy);
+        // Padding of the white label around the text
+        xybox.adjust(0, 0, 10, 4);
+        // in anticipation of making the position adjustable
+        int x0, y0;
+        // Move these to header
+
+        switch (position) {
+            case GeneralConf::xywh_top_left:
+                x0 = selection.left();
+                y0 = selection.top() - xybox.height() - 4;
+                if (y0 < rect().top()) {
+                    y0 = selection.top() + 4;
+                }
+                break;
+            case GeneralConf::xywh_bottom_left:
+                x0 = selection.left();
+                y0 = selection.bottom() - xybox.height();
+                break;
+            case GeneralConf::xywh_top_right:
+                x0 = selection.right() - xybox.width();
+                y0 = selection.top();
+                break;
+            case GeneralConf::xywh_bottom_right:
+                x0 = selection.right() - xybox.width();
+                y0 = selection.bottom() - xybox.height();
+                break;
+            case GeneralConf::xywh_center:
+            default:
+                x0 = selection.left() + (selection.width() - xybox.width()) / 2;
+                y0 =
+                  selection.top() + (selection.height() - xybox.height()) / 2;
+        }
+
+        // White label with dark text: readable on any background
+        const QRect labelRect(x0, y0, xybox.width(), xybox.height());
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(QColor(0, 0, 0, 70));
+        painter.drawRoundedRect(QRectF(labelRect).translated(0, 1), 3, 3);
+        painter.setBrush(Qt::white);
+        painter.drawRoundedRect(QRectF(labelRect), 3, 3);
+        painter.setPen(QColor(17, 17, 17));
+        painter.drawText(labelRect, Qt::AlignCenter, xy);
+        painter.restore();
+    }
 
     if (!isActiveWindow()) {
         drawErrorMessage(
@@ -789,6 +820,70 @@ void CaptureWidget::paintEvent(QPaintEvent* paintEvent)
         drawErrorMessage(tr("Configuration error resolved. Launch `flameshot "
                             "gui` again to apply it."),
                          &painter);
+    }
+}
+
+void CaptureWidget::showColorPalette()
+{
+    if (!m_colorButton) {
+        return;
+    }
+    if (!m_colorPalette) {
+        m_colorPalette = new ColorPalettePopup(this);
+        connect(m_colorPalette,
+                &ColorPalettePopup::colorPicked,
+                this,
+                [this](const QColor& c) {
+                    pickColor(c);
+                    update();
+                });
+        connect(m_colorPalette,
+                &ColorPalettePopup::applyToAllRequested,
+                this,
+                &CaptureWidget::applyColorToAllTools);
+    }
+    m_colorPalette->showNextTo(m_colorButton, m_context.color);
+}
+
+void CaptureWidget::pickColor(const QColor& c)
+{
+    const bool recolorsObject = m_panel->activeLayerIndex() >= 0;
+    setDrawColor(c);
+    if (recolorsObject) {
+        return;
+    }
+    // Every tool changes only through "apply to all", never by accident
+    if (m_activeButton != nullptr) {
+        ToolColors::setColor(activeButtonToolType(), c);
+        refreshToolColorDots();
+    }
+}
+
+void CaptureWidget::applyColorToAllTools(const QColor& c)
+{
+    setDrawColor(c);
+    ToolColors::setAll(c);
+    refreshToolColorDots();
+    update();
+}
+
+void CaptureWidget::applyActiveToolColor()
+{
+    const CaptureTool::Type type = activeButtonToolType();
+    if (!ToolColors::usesColor(type)) {
+        return;
+    }
+    m_context.color = ToolColors::color(type);
+    if (m_colorButton) {
+        m_colorButton->tool()->onColorChanged(m_context.color);
+        m_colorButton->updateIcon();
+    }
+}
+
+void CaptureWidget::refreshToolColorDots()
+{
+    for (CaptureToolButton* b : findChildren<CaptureToolButton*>()) {
+        b->update();
     }
 }
 
@@ -806,8 +901,13 @@ void CaptureWidget::showColorPicker(const QPoint& pos)
     }
 
     // Call color picker
-    m_colorPicker->move(pos.x() - m_colorPicker->width() / 2,
-                        pos.y() - m_colorPicker->height() / 2);
+    QRect pickerRect(QPoint(), m_colorPicker->size());
+    pickerRect.moveCenter(pos);
+    pickerRect.moveLeft(qBound(
+      rect().left(), pickerRect.left(), rect().right() + 1 - pickerRect.width()));
+    pickerRect.moveTop(qBound(
+      rect().top(), pickerRect.top(), rect().bottom() + 1 - pickerRect.height()));
+    m_colorPicker->move(pickerRect.topLeft());
     m_colorPicker->raise();
     m_colorPicker->show();
 }
@@ -816,7 +916,10 @@ bool CaptureWidget::startDrawObjectTool(const QPoint& pos)
 {
     if (activeButtonToolType() != CaptureTool::NONE &&
         activeButtonToolType() != CaptureTool::TYPE_MOVESELECTION) {
-        if (commitCurrentTool()) {
+        // Clicking away from a counter label commits it and places the next
+        // counter with the same click
+        const bool chainCounter = isLabelingCounter();
+        if (commitCurrentTool() && !chainCounter) {
             return false;
         }
         m_activeTool = m_activeButton->tool()->copy(this);
@@ -890,6 +993,11 @@ void CaptureWidget::mousePressEvent(QMouseEvent* e)
     }
     if (e->button() == Qt::RightButton) {
         if (m_activeTool && m_activeTool->editMode()) {
+            return;
+        }
+        // Without a tool the wheel only recolors the object under the mouse
+        if (m_activeButton == nullptr &&
+            m_captureToolObjects.find(m_mousePressedPos, size()) < 0) {
             return;
         }
         showColorPicker(m_mousePressedPos);
@@ -1044,7 +1152,11 @@ void CaptureWidget::mouseReleaseEvent(QMouseEvent* e)
         if (m_activeTool) {
             // end draw/edit
             m_activeTool->drawEnd(m_context.mousePos);
-            if (m_activeTool->isValid()) {
+            // A counter waits for its optional label before being stacked
+            if (isLabelingCounter()) {
+                // Only the area under the mouse was repainted so far
+                update(m_activeTool->boundingRect() + QMargins(4, 4, 4, 4));
+            } else if (m_activeTool->isValid()) {
                 pushToolToStack();
             } else if (!m_toolWidget) {
                 releaseActiveTool();
@@ -1392,6 +1504,7 @@ void CaptureWidget::initSelection()
     if (!initialSelection.isNull()) {
         m_context.selection = extendedRect(m_selection->geometry());
         emit m_selection->geometrySettled();
+        updateSizeIndicator();
     }
 }
 
@@ -1425,6 +1538,7 @@ void CaptureWidget::setState(CaptureToolButton* b)
             }
             m_activeButton = b;
             m_activeButton->setColor(m_contrastUiColor);
+            applyActiveToolColor();
             m_panel->setActiveLayer(-1);
             m_panel->setToolWidget(b->tool()->configurationWidget());
         } else if (m_activeButton) {
@@ -1456,7 +1570,7 @@ void CaptureWidget::handleToolSignal(CaptureTool::Request r)
             redo();
             break;
         case CaptureTool::REQ_SHOW_COLOR_PICKER:
-            // TODO
+            showColorPalette();
             break;
         case CaptureTool::REQ_CAPTURE_DONE_OK:
             m_captureDone = true;
@@ -1569,6 +1683,10 @@ void CaptureWidget::setDrawColor(const QColor& c)
     if (m_context.color.isValid()) {
         ConfigHandler().setDrawColor(m_context.color);
         emit colorChanged(c);
+        if (m_colorButton) {
+            m_colorButton->tool()->onColorChanged(c);
+            m_colorButton->updateIcon();
+        }
         // Update mouse preview
         updateTool(activeButtonTool());
 
@@ -1628,8 +1746,15 @@ void CaptureWidget::onMoveCaptureToolDown(int captureToolIndex)
 
 void CaptureWidget::selectAll()
 {
+    // The capture spans every monitor; select only the one under the mouse
+    QRect area = rect();
+    if (QScreen* screen = QGuiApplication::screenAt(QCursor::pos())) {
+        const QRect geometry = screen->geometry();
+        area = QRect(mapFromGlobal(geometry.topLeft()), geometry.size())
+                 .intersected(rect());
+    }
     m_selection->show();
-    m_selection->setGeometry(rect());
+    m_selection->setGeometry(area);
     emit m_selection->geometrySettled();
     m_buttonHandler->show();
     updateSelectionState();

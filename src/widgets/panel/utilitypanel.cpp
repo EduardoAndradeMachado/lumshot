@@ -83,6 +83,9 @@ void UtilityPanel::pushWidget(QWidget* widget)
 
 void UtilityPanel::show()
 {
+    // This fork has no side panel: Space, a right click on a tool button
+    // and the panel's own toggle all end here and must not open it
+    return;
     if (!m_internalPanel->isHidden()) {
         return;
     }

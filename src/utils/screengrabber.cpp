@@ -332,6 +332,12 @@ QPixmap ScreenGrabber::grabEntireDesktop(bool& ok, int preSelectedMonitor)
     }
 #elif defined(Q_OS_WIN)
     screenshot = windowsScreenshot(wid);
+    // One capture window spans every monitor, so the selection can start on
+    // any of them. Mixed DPI between monitors is not handled in this mode.
+    if (preSelectedMonitor < 0) {
+        m_selectedMonitor = -1;
+        return screenshot;
+    }
 #endif
 
     // If monitor was pre-selected skip UI and crop directly

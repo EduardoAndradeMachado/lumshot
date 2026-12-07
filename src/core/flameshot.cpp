@@ -87,6 +87,38 @@ void raiseAboveMenuBar(QWidget* widget)
 #include <QThread>
 #include <QTimer>
 #include <QUrl>
+
+#if defined(Q_OS_WIN)
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+
+namespace {
+// Windows lets only the foreground process hand the focus over; when it
+// refuses, keys such as Esc keep going to the previous window until the
+// capture is clicked. Sharing the foreground thread's input for a moment
+// lets the capture take the keyboard.
+void bringToForeground(QWidget* widget)
+{
+    const auto hwnd = reinterpret_cast<HWND>(widget->winId());
+    const DWORD foregroundThread =
+      GetWindowThreadProcessId(GetForegroundWindow(), nullptr);
+    const DWORD thisThread = GetCurrentThreadId();
+    const bool attach = foregroundThread != 0 && foregroundThread != thisThread;
+    if (attach) {
+        AttachThreadInput(foregroundThread, thisThread, TRUE);
+    }
+    BringWindowToTop(hwnd);
+    SetForegroundWindow(hwnd);
+    SetFocus(hwnd);
+    if (attach) {
+        AttachThreadInput(foregroundThread, thisThread, FALSE);
+    }
+    widget->activateWindow();
+    widget->raise();
+}
+}
+#endif
 #include <QVersionNumber>
 
 #if defined(Q_OS_MACOS)
@@ -186,6 +218,12 @@ CaptureWidget* Flameshot::gui(const CaptureRequest& req)
 
 #ifdef Q_OS_WIN
         m_captureWindow->show();
+        bringToForeground(m_captureWindow);
+        QTimer::singleShot(50, m_captureWindow, [window = m_captureWindow.data()]() {
+            if (!window->isActiveWindow()) {
+                bringToForeground(window);
+            }
+        });
 #elif defined(Q_OS_MACOS)
         if (ConfigHandler().useNativeFullscreen()) {
             m_captureWindow->showFullScreen();
