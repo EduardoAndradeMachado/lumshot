@@ -90,6 +90,9 @@ void centerOnScreen(QDialog* dialog)
     if (!screen) {
         screen = QGuiApplication::primaryScreen();
     }
+    if (!screen) {
+        return;
+    }
     QRect frame = dialog->frameGeometry();
     frame.moveCenter(screen->availableGeometry().center());
     dialog->move(frame.topLeft());

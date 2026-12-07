@@ -16,6 +16,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QIcon>
@@ -27,14 +28,13 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QPointer>
+#include <QSaveFile>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSlider>
 #include <QSpinBox>
 #include <QStackedWidget>
 #include <QStandardPaths>
-#include <QStringDecoder>
-#include <QStringEncoder>
 #include <QStyleHints>
 #include <QCloseEvent>
 #include <QResizeEvent>
@@ -251,6 +251,8 @@ ConfigWindow::ConfigWindow(QWidget* parent)
     connect(ConfigHandler::getInstance(), &ConfigHandler::errorResolved, this, [this]() {
         m_errorBanner->hide();
         m_pages->setEnabled(true);
+        // The pages were last filled while in error, with default values
+        refresh();
     });
     m_pages->setEnabled(!ConfigHandler().hasError());
 
@@ -284,6 +286,10 @@ void ConfigWindow::placeOnScreen()
     }
     if (!screen) {
         screen = QGuiApplication::primaryScreen();
+    }
+    if (!screen) {
+        resize(QSize(840, 620));
+        return;
     }
     const QRect area = screen->availableGeometry();
     QSize size = restored ? this->size() : QSize(840, 620);
@@ -781,7 +787,12 @@ void ConfigWindow::addShortcut(QWidget* group,
             if (value == QKeySequence(Qt::Key_Backspace)) {
                 value = QKeySequence();
             }
-            ConfigHandler().setShortcut(names.first(), value.toString());
+            if (!ConfigHandler().setShortcut(names.first(), value.toString())) {
+                LumshotDialog::inform(this, QStringLiteral("lancador"),
+                                      QStringLiteral("Essa tecla não pode ser usada"),
+                                      QStringLiteral("Ela já está em uso por outra ação ou é "
+                                                     "reservada. Escolha outra."));
+            }
             refresh();
         }
         delete dialog;
@@ -947,8 +958,15 @@ QWidget* ConfigWindow::advancedPage()
     connect(dim, &QSlider::valueChanged, this, [dimValue](int value) {
         dimValue->setText(QStringLiteral("%1%").arg(qRound(value * 100 / 255.0)));
     });
+    // Saved when dragging ends, and on every step taken with the keyboard or
+    // the wheel, which never press the slider down
     connect(dim, &QSlider::sliderReleased, this, [dim]() {
         ConfigHandler().setContrastOpacity(dim->value());
+    });
+    connect(dim, &QSlider::valueChanged, this, [dim](int value) {
+        if (!dim->isSliderDown() && value != ConfigHandler().contrastOpacity()) {
+            ConfigHandler().setContrastOpacity(value);
+        }
     });
     dimRow->layout()->addWidget(dim);
     dimRow->layout()->addWidget(dimValue);
@@ -1097,20 +1115,26 @@ void ConfigWindow::importConfiguration()
                               QStringLiteral("O arquivo escolhido não pôde ser lido."));
         return;
     }
-    QStringDecoder decoder(QStringDecoder::System);
-    const QString text = decoder(file.readAll());
+    // Copied byte for byte: the file is UTF-8 and a round trip through the
+    // Windows code page would corrupt accented paths
+    const QByteArray data = file.readAll();
     file.close();
+    if (data.trimmed().isEmpty()) {
+        LumshotDialog::inform(this, QStringLiteral("sobre"),
+                              QStringLiteral("Não foi possível importar"),
+                              QStringLiteral("O arquivo escolhido está vazio."));
+        return;
+    }
 
-    QFile config(ConfigHandler().configFilePath());
-    if (!config.open(QFile::WriteOnly)) {
+    // Replaces the configuration only once the whole file is written
+    QSaveFile config(ConfigHandler().configFilePath());
+    if (!config.open(QIODevice::WriteOnly) || config.write(data) != data.size() ||
+        !config.commit()) {
         LumshotDialog::inform(this, QStringLiteral("sobre"),
                               QStringLiteral("Não foi possível importar"),
                               QStringLiteral("A configuração atual não pôde ser substituída."));
         return;
     }
-    QStringEncoder encoder(QStringEncoder::System);
-    config.write(encoder(text));
-    config.close();
 }
 
 void ConfigWindow::exportConfiguration()
@@ -1119,7 +1143,9 @@ void ConfigWindow::exportConfiguration()
     const QString fileName =
       QFileDialog::getSaveFileName(this, QStringLiteral("Exportar"), source);
     // Cancel, or the target is the configuration file itself
-    if (fileName.isNull() || fileName == source) {
+    if (fileName.isNull() ||
+        QFileInfo(fileName).absoluteFilePath().compare(QFileInfo(source).absoluteFilePath(),
+                                                       Qt::CaseInsensitive) == 0) {
         return;
     }
     QFile target(fileName);
@@ -1137,8 +1163,8 @@ void ConfigWindow::resetConfiguration()
 {
     if (LumshotDialog::ask(this, QStringLiteral("config"),
                            QStringLiteral("Voltar tudo ao padrão?"),
-                           QStringLiteral("Atalhos, cores, pasta e nome do arquivo voltam a ser os de "
-                                          "fábrica."),
+                           QStringLiteral("Cores, pasta, nome do arquivo e as outras opções voltam "
+                                          "a ser as de fábrica. Os atalhos continuam."),
                            QStringLiteral("Redefinir"), QStringLiteral("Cancelar"))) {
         ConfigHandler().setDefaultSettings();
         refresh();
