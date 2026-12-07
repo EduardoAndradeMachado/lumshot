@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Imagens do instalador (WiX): ?dialog = 493x312, ?banner = 493x58. render-instalador.ps1 gera os BMP -->
+<style>
+  html, body { margin: 0; overflow: hidden; background: #fff; font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+  .dialog { width: 493px; height: 312px; display: none; }
+  .dialog .side { width: 164px; height: 312px; background: #111111; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  .dialog .side b { color: #ececf0; font-size: 22px; font-weight: 700; letter-spacing: -.5px; }
+  .banner { width: 493px; height: 58px; display: none; position: relative; }
+  .banner .mark { position: absolute; right: 12px; top: 9px; }
+  .show { display: block; } .dialog.show { display: flex; }
+</style>
+</head>
+<body>
+<div class="dialog" id="dialog"><div class="side">
+  <svg width="72" height="72" viewBox="0 0 128 128"><rect width="128" height="128" rx="22" fill="#1f1f22"/><rect x="0.5" y="0.5" width="127" height="127" rx="21.5" fill="none" stroke="#34343a"/><g transform="translate(4 4) scale(1.2)"><path d="M26 18V74H82" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="square"/><rect x="66" y="18" width="16" height="16" rx="3" fill="#ffc21a"/></g></svg>
+  <b>Lumshot</b>
+</div></div>
+<div class="banner" id="banner"><svg class="mark" width="40" height="40" viewBox="0 0 128 128"><rect width="128" height="128" rx="22" fill="#111111"/><g transform="translate(4 4) scale(1.2)"><path d="M26 18V74H82" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="square"/><rect x="66" y="18" width="16" height="16" rx="3" fill="#ffc21a"/></g></svg></div>
+<script>document.getElementById(location.search.includes("banner") ? "banner" : "dialog").classList.add("show");</script>
+</body>
+</html>
