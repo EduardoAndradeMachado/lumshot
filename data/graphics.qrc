@@ -2,6 +2,29 @@
     <qresource prefix="/">
         <file>img/app/org.flameshot.Flameshot.svg</file>
         <file>img/app/flameshot.svg</file>
+        <file>img/app/lumshot-tray-dark.svg</file>
+        <file>img/app/lumshot-tray-light.svg</file>
+        <file>img/material/black/menu-captura.svg</file>
+        <file>img/material/black/menu-lancador.svg</file>
+        <file>img/material/black/menu-pasta.svg</file>
+        <file>img/material/black/menu-config.svg</file>
+        <file>img/material/black/menu-sobre.svg</file>
+        <file>img/material/black/menu-sair.svg</file>
+        <file>img/material/black/menu-monitor.svg</file>
+        <file>img/material/black/menu-seta-baixo.svg</file>
+        <file>img/material/white/menu-seta-baixo.svg</file>
+        <file>img/material/black/menu-editar.svg</file>
+        <file>img/material/white/menu-editar.svg</file>
+        <file>img/material/black/menu-buscar.svg</file>
+        <file>img/material/white/menu-buscar.svg</file>
+        <file>img/material/white/menu-captura.svg</file>
+        <file>img/material/white/menu-lancador.svg</file>
+        <file>img/material/white/menu-pasta.svg</file>
+        <file>img/material/white/menu-config.svg</file>
+        <file>img/material/white/menu-sobre.svg</file>
+        <file>img/material/white/menu-sair.svg</file>
+        <file>img/material/white/menu-monitor.svg</file>
+        <file>img/material/white/menu-captura-lum.svg</file>
         <file>img/app/org.flameshot.Flameshot.png</file>
         <file>img/app/flameshot.png</file>
         <file>img/app/flameshot.mask.png</file>
