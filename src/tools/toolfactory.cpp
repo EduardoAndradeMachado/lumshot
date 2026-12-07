@@ -6,6 +6,7 @@
 #include "tools/arrow/arrowtool.h"
 #include "tools/circle/circletool.h"
 #include "tools/circlecount/circlecounttool.h"
+#include "tools/color/colortool.h"
 #include "tools/copy/copytool.h"
 #include "tools/exit/exittool.h"
 #ifdef ENABLE_IMGUR
@@ -48,6 +49,7 @@ CaptureTool* ToolFactory::CreateTool(CaptureTool::Type t, QObject* parent)
         if_TYPE_return_TOOL(TYPE_MARKER, MarkerTool);
         if_TYPE_return_TOOL(TYPE_MOVESELECTION, MoveTool);
         if_TYPE_return_TOOL(TYPE_UNDO, UndoTool);
+        if_TYPE_return_TOOL(TYPE_COLOR, ColorTool);
         if_TYPE_return_TOOL(TYPE_COPY, CopyTool);
         if_TYPE_return_TOOL(TYPE_SAVE, SaveTool);
         if_TYPE_return_TOOL(TYPE_EXIT, ExitTool);
