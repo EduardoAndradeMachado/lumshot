@@ -1,4 +1,4 @@
-# Compila, instala em %LOCALAPPDATA%\Programs\Lumshot e reabre na bandeja (tecla Print).
+﻿# Compila, instala em %LOCALAPPDATA%\Programs\Lumshot e reabre na bandeja (tecla Print).
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $qt = 'C:\Qt\6.9.3\msvc2022_64'
@@ -44,6 +44,16 @@ if (Test-Path $oldExe) {
 }
 
 Set-ItemProperty $runKey -Name 'Lumshot' -Value $exe
+
+# Atalho no Menu Iniciar, para achar o Lumshot pela busca do Windows
+$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut(
+    "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Lumshot.lnk")
+$shortcut.TargetPath = $exe
+$shortcut.WorkingDirectory = Split-Path $exe
+$shortcut.IconLocation = "$exe,0"
+$shortcut.Description = 'Captura de tela rápida, leve e bonita'
+$shortcut.Save()
+
 Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe)
 
 # O Windows guarda por caminho do exe se o ícone fica visível na barra; um
