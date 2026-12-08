@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 # cmake_policy(SET CMP0076 OLD)
 
-set(LUMSHOT_VERSION 15.0.0)
+set(LUMSHOT_VERSION 1.0.0)
 
 # Lumshot-org
 set(GIT_API_URL "https://api.github.com/repos/EduardoAndradeMachado/lumshot/releases/latest")
