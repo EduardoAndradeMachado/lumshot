@@ -21,7 +21,10 @@ bool TextWidget::event(QEvent* e)
 {
     if (e->type() == QEvent::ShortcutOverride) {
         auto* keyEvent = static_cast<QKeyEvent*>(e);
-        if (keyEvent->key() == Qt::Key_Escape) {
+        // Ctrl+Backspace is also the capture's cancel shortcut
+        if (keyEvent->key() == Qt::Key_Escape ||
+            keyEvent->matches(QKeySequence::DeleteStartOfWord) ||
+            keyEvent->matches(QKeySequence::DeleteEndOfWord)) {
             keyEvent->accept();
             return true;
         }
