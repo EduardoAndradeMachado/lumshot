@@ -52,8 +52,15 @@ public:
         TYPE_ACCEPT = 23,
         TYPE_CANCEL = 24,
         TYPE_COLOR = 25,
+        TYPE_CIRCLECOUNT_HIGHLIGHT = 26,
     };
     Q_ENUM(Type);
+
+    // Both counter tools share one numbering sequence
+    static bool isCounterType(Type t)
+    {
+        return t == TYPE_CIRCLECOUNT || t == TYPE_CIRCLECOUNT_HIGHLIGHT;
+    }
 
     // Request actions on the main widget
     enum Request

@@ -884,6 +884,7 @@ QWidget* ConfigWindow::shortcutsPage()
             { tools.arg("marker"), QStringLiteral("Marca-texto"), { "TYPE_MARKER" } },
             { tools.arg("text"), QStringLiteral("Texto"), { "TYPE_TEXT" } },
             { tools.arg("circlecount-outline"), QStringLiteral("Contador"), { "TYPE_CIRCLECOUNT" } },
+            { tools.arg("circlecount-highlight"), QStringLiteral("Destaque numerado"), { "TYPE_CIRCLECOUNT_HIGHLIGHT" } },
             { tools.arg("pixelate"), QStringLiteral("Pixelar"), { "TYPE_PIXELATE" } } } },
         { QStringLiteral("Ações"),
           { { tools.arg("content-copy"), QStringLiteral("Copiar"), { "TYPE_COPY" } },

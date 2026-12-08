@@ -15,6 +15,7 @@
 #include "config/generalconf.h"
 #include "core/lumshot.h"
 #include "core/qguiappcurrentscreen.h"
+#include "tools/circlecount/circlecounttool.h"
 #include "tools/copy/copytool.h"
 #include "utils/abstractlogger.h"
 #include "utils/screengrabber.h"
@@ -520,6 +521,7 @@ QPixmap CaptureWidget::pixmap()
 bool CaptureWidget::commitCurrentTool()
 {
     if (m_activeTool) {
+        const bool wasEditing = m_activeTool->editMode();
         processPixmapWithTool(&m_context.screenshot, m_activeTool);
         if (m_activeTool->isValid() && !m_activeTool->editMode() &&
             m_toolWidget) {
@@ -529,6 +531,11 @@ bool CaptureWidget::commitCurrentTool()
             m_toolWidget->update();
         }
         releaseActiveTool();
+        if (wasEditing) {
+            // The object was drawn without the parts its editor covered, and
+            // callers such as setState() export right after committing
+            drawToolsData(false);
+        }
         return true;
     }
     return false;
@@ -554,7 +561,7 @@ bool CaptureWidget::promptQuit()
 bool CaptureWidget::isLabelingCounter() const
 {
     return m_activeTool && m_toolWidget &&
-           m_activeTool->type() == CaptureTool::TYPE_CIRCLECOUNT;
+           CaptureTool::isCounterType(m_activeTool->type());
 }
 
 void CaptureWidget::deleteToolWidgetOrClose()
@@ -611,6 +618,9 @@ void CaptureWidget::releaseActiveTool()
             m_activeTool->setEditMode(false);
             if (m_activeTool->isChanged()) {
                 pushObjectsStateToUndoStack();
+                // That push used up the backup a size or color change during
+                // the edit saved; updateActiveLayer would push again with none
+                m_existingObjectIsChanged = false;
             }
         } else {
             delete m_activeTool;
@@ -905,10 +915,27 @@ bool CaptureWidget::startDrawObjectTool(const QPoint& pos)
 {
     if (activeButtonToolType() != CaptureTool::NONE &&
         activeButtonToolType() != CaptureTool::TYPE_MOVESELECTION) {
-        // Clicking away from a counter label commits it and places the next
-        // counter with the same click
-        const bool chainCounter = isLabelingCounter();
-        if (commitCurrentTool() && !chainCounter) {
+        // Clicking away from a new counter's label commits it and places the
+        // next counter with the same click; clicking away from a label being
+        // re-edited only commits it
+        const bool editingExisting = m_activeTool && m_activeTool->editMode();
+        const bool chainCounter = isLabelingCounter() && !editingExisting;
+        const bool committed = commitCurrentTool();
+        if (editingExisting) {
+            drawToolsData();
+            updateLayersPanel();
+        }
+        if (CaptureTool::isCounterType(activeButtonToolType())) {
+            const int counterIndex = counterAt(pos);
+            if (counterIndex >= 0) {
+                startEditingObject(counterIndex);
+                return true;
+            }
+        }
+        if (editingExisting) {
+            return true;
+        }
+        if (committed && !chainCounter) {
             return false;
         }
         m_activeTool = m_activeButton->tool()->copy(this);
@@ -932,6 +959,44 @@ bool CaptureWidget::startDrawObjectTool(const QPoint& pos)
         return true;
     }
     return false;
+}
+
+int CaptureWidget::counterAt(const QPoint& pos)
+{
+    const auto& objects = m_captureToolObjects.captureToolObjects();
+    for (int i = objects.size() - 1; i >= 0; --i) {
+        auto* counter = qobject_cast<CircleCountTool*>(objects.at(i).data());
+        if (counter && counter->editAreaContains(pos)) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void CaptureWidget::startEditingObject(int layerIndex)
+{
+    auto tool = m_captureToolObjects.at(layerIndex);
+    if (tool.isNull()) {
+        return;
+    }
+    m_activeTool = tool;
+    // Objects in the stack are copies, made without the tool's connections
+    connect(m_activeTool,
+            &CaptureTool::requestAction,
+            this,
+            &CaptureWidget::handleToolSignal,
+            Qt::UniqueConnection);
+    m_mouseIsClicked = false;
+    // The editor opens where mousePos points; the tool preview must keep
+    // following the real mouse afterwards
+    const QPoint mousePos = m_context.mousePos;
+    m_context.mousePos = *m_activeTool->pos();
+    m_captureToolObjectsBackup = m_captureToolObjects;
+    m_activeTool->setEditMode(true);
+    drawToolsData();
+    updateLayersPanel();
+    handleToolSignal(CaptureTool::REQ_ADD_CHILD_WIDGET);
+    m_context.mousePos = mousePos;
 }
 
 void CaptureWidget::pushObjectsStateToUndoStack()
@@ -1021,15 +1086,10 @@ void CaptureWidget::mouseDoubleClickEvent(QMouseEvent* event)
     if (activeLayerIndex != -1) {
         // Start object editing
         auto activeTool = m_captureToolObjects.at(activeLayerIndex);
-        if (activeTool && activeTool->type() == CaptureTool::TYPE_TEXT) {
-            m_activeTool = activeTool;
-            m_mouseIsClicked = false;
-            m_context.mousePos = *m_activeTool->pos();
-            m_captureToolObjectsBackup = m_captureToolObjects;
-            m_activeTool->setEditMode(true);
-            drawToolsData();
-            updateLayersPanel();
-            handleToolSignal(CaptureTool::REQ_ADD_CHILD_WIDGET);
+        if (activeTool &&
+            (activeTool->type() == CaptureTool::TYPE_TEXT ||
+             CaptureTool::isCounterType(activeTool->type()))) {
+            startEditingObject(activeLayerIndex);
             if (!m_activeTool.isNull()) {
                 m_panel->setToolWidget(m_activeTool->configurationWidget());
             }
@@ -1068,6 +1128,11 @@ void CaptureWidget::mouseMoveEvent(QMouseEvent* e)
 
     // The rest assumes that left mouse button is clicked
     if (!m_activeButton && m_panel->activeLayerIndex() >= 0) {
+        // The editor of an object being edited wouldn't follow it
+        if (m_activeTool && m_activeTool->editMode()) {
+            updateCursor();
+            return;
+        }
         // Move existing object
         if (!m_startMove) {
             // Check for the minimal offset to start moving an object
@@ -1098,8 +1163,9 @@ void CaptureWidget::mouseMoveEvent(QMouseEvent* e)
             activeTool->move(e->pos() - m_activeToolOffsetToMouseOnStart);
             drawToolsData();
         }
-    } else if (m_activeTool) {
-        // drawing with a tool
+    } else if (m_activeTool && m_mouseIsClicked) {
+        // drawing with a tool; a click that opened an existing counter for
+        // editing leaves m_mouseIsClicked false so a drag can't reshape it
         if (m_adjustmentButtonPressed) {
             m_activeTool->drawMoveWithAdjustment(e->pos());
         } else {
@@ -1608,7 +1674,9 @@ void CaptureWidget::handleToolSignal(CaptureTool::Request r)
             const bool editingExistingTool =
               m_activeTool && m_activeTool->editMode();
             if (commitCurrentTool()) {
-                if (editingExistingTool) {
+                // With a tool button active the panel shows that tool's
+                // settings, not the edited object's
+                if (editingExistingTool && !m_activeButton) {
                     m_panel->setToolWidget(nullptr);
                 }
                 drawToolsData();
@@ -1693,7 +1761,9 @@ void CaptureWidget::updateActiveLayer(int layer)
 {
     // TODO - refactor this part, make all objects to work with
     // m_activeTool->isChanged() and remove m_existingObjectIsChanged
-    if (m_activeTool && m_activeTool->type() == CaptureTool::TYPE_TEXT &&
+    if (m_activeTool &&
+        (m_activeTool->type() == CaptureTool::TYPE_TEXT ||
+         CaptureTool::isCounterType(m_activeTool->type())) &&
         m_activeTool->isChanged()) {
         commitCurrentTool();
     }
@@ -1762,13 +1832,13 @@ void CaptureWidget::removeToolObject(int index)
         m_captureToolObjectsBackup = m_captureToolObjects;
         update(
           paddedUpdateRect(m_captureToolObjects.at(index)->boundingRect()));
-        if (currentToolType == CaptureTool::TYPE_CIRCLECOUNT) {
+        if (CaptureTool::isCounterType(currentToolType)) {
             int removedCircleCount = m_captureToolObjects.at(index)->count();
             --m_context.circleCount;
             // Decrement circle counter numbers starting from deleted circle
             for (int cnt = 0; cnt < m_captureToolObjects.size(); cnt++) {
                 auto toolItem = m_captureToolObjects.at(cnt);
-                if (toolItem->type() != CaptureTool::TYPE_CIRCLECOUNT) {
+                if (!CaptureTool::isCounterType(toolItem->type())) {
                     continue;
                 }
                 auto circleTool = m_captureToolObjects.at(cnt);
@@ -2060,7 +2130,7 @@ void CaptureWidget::restoreCircleCountState()
     int largest = 0;
     for (int cnt = 0; cnt < m_captureToolObjects.size(); cnt++) {
         auto toolItem = m_captureToolObjects.at(cnt);
-        if (toolItem->type() != CaptureTool::TYPE_CIRCLECOUNT) {
+        if (!CaptureTool::isCounterType(toolItem->type())) {
             continue;
         }
         if (toolItem->count() > largest) {

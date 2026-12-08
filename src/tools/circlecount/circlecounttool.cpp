@@ -6,9 +6,10 @@
 #include "utils/confighandler.h"
 
 #include <QKeyEvent>
-#include <QLineEdit>
 #include <QPainter>
-#include <QPainterPath>
+#include <QPlainTextEdit>
+#include <QtMath>
+#include <QTextDocument>
 
 namespace {
 #define PADDING_VALUE 2
@@ -19,11 +20,20 @@ int const LABEL_GAP = 6;
 int const LABEL_PADDING_X = 6;
 int const LABEL_PADDING_Y = 2;
 int const LABEL_RADIUS = 4;
+// A smaller drag is a plain click, which leaves just the bubble
+int const HIGHLIGHT_MIN_SIDE = 12;
+int const HIGHLIGHT_RADIUS = 8;
+int const HIGHLIGHT_FILL_ALPHA = 20;
 }
 
 CircleCountTool::CircleCountTool(QObject* parent)
+  : CircleCountTool(parent, CounterStyle::Line)
+{}
+
+CircleCountTool::CircleCountTool(QObject* parent, CounterStyle style)
   : AbstractTwoPointTool(parent)
   , m_valid(false)
+  , m_style(style)
 {}
 
 QIcon CircleCountTool::icon(const QColor& background, bool inEditor) const
@@ -56,21 +66,19 @@ QRect CircleCountTool::boundingRect() const
     if (!isValid()) {
         return {};
     }
-    int bubble_size = size() + THICKNESS_OFFSET + PADDING_VALUE;
-
-    int line_pos_min_x =
-      std::min(points().first.x() - bubble_size, points().second.x());
-    int line_pos_min_y =
-      std::min(points().first.y() - bubble_size, points().second.y());
-    int line_pos_max_x =
-      std::max(points().first.x() + bubble_size, points().second.x());
-    int line_pos_max_y =
-      std::max(points().first.y() + bubble_size, points().second.y());
-
-    QRect rect(line_pos_min_x,
-               line_pos_min_y,
-               line_pos_max_x - line_pos_min_x,
-               line_pos_max_y - line_pos_min_y);
+    const int radius = bubbleRadius() + PADDING_VALUE;
+    const QPoint center = bubbleCenter();
+    QRect rect(center.x() - radius, center.y() - radius, 2 * radius, 2 * radius);
+    // Covers the stroke, and the dot drawn on the pointer's end
+    const int margin = qCeil(strokeWidth() * 3);
+    if (hasHighlight()) {
+        rect = rect.united(
+          highlightRect().adjusted(-margin, -margin, margin, margin));
+    } else if (hasPointer()) {
+        rect = rect.united(QRect(points().first, points().second)
+                             .normalized()
+                             .adjusted(-margin, -margin, margin, margin));
+    }
     if (!m_label.isEmpty()) {
         rect = rect.united(labelRect(m_label, m_areaWidth));
     }
@@ -94,6 +102,8 @@ void CircleCountTool::copyParams(const CircleCountTool* from,
     to->setCount(from->count());
     to->m_valid = from->m_valid;
     to->m_label = from->m_label;
+    to->m_style = from->m_style;
+    to->m_labelBeforeEdit = from->m_labelBeforeEdit;
     to->m_areaWidth = from->m_areaWidth;
 }
 
@@ -121,44 +131,48 @@ void CircleCountTool::process(QPainter& painter, const QPixmap& pixmap)
     QColor antiContrastColor =
       ColorUtils::colorIsDark(color()) ? Qt::black : Qt::white;
 
-    int bubble_size = size() + THICKNESS_OFFSET;
+    const int bubble_size = bubbleRadius();
+    const QPoint center = bubbleCenter();
+    const bool outline = ConfigHandler().drawCircleCounterOutline();
+    const qreal stroke = strokeWidth();
 
-    QLineF line(points().first, points().second);
-    // if the mouse is outside of the bubble, draw the pointer
-    if (line.length() > bubble_size) {
-        painter.setPen(QPen(color(), 0));
+    if (hasHighlight()) {
+        QColor fill = color();
+        fill.setAlpha(HIGHLIGHT_FILL_ALPHA);
+        painter.setBrush(fill);
+        painter.setPen(
+          QPen(color(), stroke, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter.drawRoundedRect(
+          highlightRect(), HIGHLIGHT_RADIUS, HIGHLIGHT_RADIUS);
+    } else if (hasPointer()) {
+        QLineF line(points().first, points().second);
+        line.setP1(line.pointAt(bubble_size / line.length()));
+        painter.setPen(QPen(color(), stroke, Qt::SolidLine, Qt::RoundCap));
+        painter.drawLine(line);
+        const qreal dot = stroke * 1.8;
+        painter.setPen(Qt::NoPen);
+        if (outline) {
+            painter.setBrush(antiContrastColor);
+            painter.drawEllipse(
+              QPointF(points().second), dot + stroke / 2, dot + stroke / 2);
+        }
         painter.setBrush(color());
-
-        int middleX = points().first.x();
-        int middleY = points().first.y();
-
-        QLineF normal = line.normalVector();
-        normal.setLength(bubble_size);
-        QPoint p1 = normal.p2().toPoint();
-        QPoint p2(middleX - (p1.x() - middleX), middleY - (p1.y() - middleY));
-
-        QPainterPath path;
-        path.moveTo(points().first);
-        path.lineTo(p1);
-        path.lineTo(points().second);
-        path.lineTo(p2);
-        path.lineTo(points().first);
-        painter.drawPath(path);
+        painter.drawEllipse(QPointF(points().second), dot, dot);
     }
 
-    if (ConfigHandler().drawCircleCounterOutline()) {
+    if (outline) {
         painter.setPen(contrastColor);
         painter.setBrush(antiContrastColor);
-        painter.drawEllipse(points().first,
+        painter.drawEllipse(center,
                             bubble_size + PADDING_VALUE,
                             bubble_size + PADDING_VALUE);
     } else {
         painter.setPen(Qt::NoPen);
     }
     painter.setBrush(color());
-    painter.drawEllipse(points().first, bubble_size, bubble_size);
-    QRect textRect = QRect(points().first.x() - bubble_size / 2,
-                           points().first.y() - bubble_size / 2,
+    painter.drawEllipse(center, bubble_size, bubble_size);
+    QRect textRect = QRect(center.x() - bubble_size / 2,
+                           center.y() - bubble_size / 2,
                            bubble_size,
                            bubble_size);
     auto new_font = orig_font;
@@ -189,16 +203,20 @@ void CircleCountTool::process(QPainter& painter, const QPixmap& pixmap)
 
     // While the editor is open it shows the label itself
     m_areaWidth = qRound(pixmap.width() / pixmap.devicePixelRatio());
-    if (!m_label.isEmpty() && m_editor.isNull()) {
+    if (!m_label.isEmpty() && m_editor.isNull() && !editMode()) {
         const QRect rect = labelRect(m_label, m_areaWidth);
         painter.setPen(Qt::NoPen);
         painter.setBrush(color());
         painter.drawRoundedRect(rect, LABEL_RADIUS, LABEL_RADIUS);
         painter.setPen(contrastColor);
-        painter.setFont(labelFont());
-        painter.drawText(rect.adjusted(LABEL_PADDING_X, 0, 0, 0),
-                         Qt::AlignLeft | Qt::AlignVCenter,
-                         m_label);
+        const QFont font = labelFont();
+        painter.setFont(font);
+        const QFontMetrics fm(font);
+        int baseline = rect.top() + LABEL_PADDING_Y + fm.ascent();
+        for (const QString& line : m_label.split(QChar('\n'))) {
+            painter.drawText(rect.left() + LABEL_PADDING_X, baseline, line);
+            baseline += fm.lineSpacing();
+        }
     }
     // restore original font, brush, and pen
     painter.setFont(orig_font);
@@ -264,21 +282,21 @@ void CircleCountTool::drawStart(const CaptureContext& context)
 
 QWidget* CircleCountTool::widget()
 {
-    auto* editor = new QLineEdit();
-    editor->setFrame(false);
+    auto* editor = new QPlainTextEdit();
+    editor->setFrameShape(QFrame::NoFrame);
+    editor->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    editor->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    editor->setLineWrapMode(QPlainTextEdit::NoWrap);
+    editor->setContextMenuPolicy(Qt::NoContextMenu);
+    editor->document()->setDocumentMargin(0);
     editor->setPlaceholderText(QStringLiteral("texto (opcional)"));
-    editor->setText(m_label);
+    editor->setPlainText(m_label);
+    editor->moveCursor(QTextCursor::End);
     editor->installEventFilter(this);
-    connect(editor, &QLineEdit::textChanged, this, [this](const QString& t) {
-        m_label = t;
+    connect(editor, &QPlainTextEdit::textChanged, this, [this, editor]() {
+        m_label = editor->toPlainText();
         updateEditor();
     });
-    connect(
-      editor,
-      &QLineEdit::returnPressed,
-      this,
-      [this]() { emit requestAction(REQ_COMMIT_CURRENT_TOOL); },
-      Qt::QueuedConnection);
     m_editor = editor;
     updateEditor();
     return editor;
@@ -295,23 +313,58 @@ bool CircleCountTool::eventFilter(QObject* watched, QEvent* event)
             // right before showing it
             updateEditor();
             break;
-        case QEvent::ShortcutOverride:
-            // Keep the capture's Esc shortcut from also deselecting the tool
-            if (static_cast<QKeyEvent*>(event)->key() == Qt::Key_Escape) {
+        case QEvent::ShortcutOverride: {
+            // Keys the editor needs must not reach the capture's shortcuts:
+            // Esc deselects the tool and Ctrl+Backspace cancels the selection
+            auto* key = static_cast<QKeyEvent*>(event);
+            if (key->key() == Qt::Key_Escape || key->key() == Qt::Key_Return ||
+                key->key() == Qt::Key_Enter ||
+                key->matches(QKeySequence::DeleteStartOfWord) ||
+                key->matches(QKeySequence::DeleteEndOfWord)) {
                 event->accept();
                 return true;
             }
             break;
-        case QEvent::KeyPress:
-            if (static_cast<QKeyEvent*>(event)->key() == Qt::Key_Escape) {
-                emit requestAction(REQ_COMMIT_CURRENT_TOOL);
+        }
+        case QEvent::KeyPress: {
+            auto* key = static_cast<QKeyEvent*>(event);
+            if (key->key() == Qt::Key_Escape) {
+                requestCommit();
+                return true;
+            }
+            if (key->key() == Qt::Key_Tab || key->key() == Qt::Key_Backtab) {
+                // labelRect measures text without QPlainTextEdit's tab stops
+                return true;
+            }
+            if (key->key() == Qt::Key_Return || key->key() == Qt::Key_Enter) {
+                if (key->modifiers() & Qt::ShiftModifier) {
+                    m_editor->insertPlainText(QStringLiteral("\n"));
+                } else {
+                    requestCommit();
+                }
                 return true;
             }
             break;
+        }
         default:
             break;
     }
     return false;
+}
+
+// Committing deletes the editor, so it can't happen inside its key event
+void CircleCountTool::requestCommit()
+{
+    QMetaObject::invokeMethod(
+      this,
+      [this]() {
+          // A commit already queued may have closed the editor, and the
+          // capture's active tool may be another one by now
+          if (!m_editor.isNull()) {
+              emit requestAction(REQ_COMMIT_CURRENT_TOOL);
+          }
+      },
+      Qt::QueuedConnection);
 }
 
 QFont CircleCountTool::labelFont() const
@@ -322,24 +375,96 @@ QFont CircleCountTool::labelFont() const
     return font;
 }
 
-// Right of the bubble, vertically centered; left of it when it would leave
-// the capture.
+// Beside the bubble, vertically centered, on the side the pointer doesn't
+// take, and flipped when it would leave the capture. A highlight's label sits
+// left of the corner bubble, outside the rectangle.
 QRect CircleCountTool::labelRect(const QString& text, int areaWidth) const
 {
-    const int radius = size() + THICKNESS_OFFSET + PADDING_VALUE;
+    const int radius = bubbleRadius() + PADDING_VALUE;
     const QFontMetrics fm(labelFont());
-    const int height = fm.height() + 2 * LABEL_PADDING_Y;
-    // +2 leaves room for the text cursor while editing
-    const int width = fm.horizontalAdvance(text) + 2 * LABEL_PADDING_X + 2;
-    const QPoint center = points().first;
+    const QStringList lines = text.split(QChar('\n'));
+    int textWidth = 0;
+    for (const QString& line : lines) {
+        textWidth = qMax(textWidth, fm.horizontalAdvance(line));
+    }
+    // +2 on each axis keeps the editor from scrolling or clipping the cursor
+    const int height =
+      lines.size() * fm.lineSpacing() + 2 * LABEL_PADDING_Y + 2;
+    const int width = textWidth + 2 * LABEL_PADDING_X + 2;
+    const QPoint center = bubbleCenter();
     QRect rect(center.x() + radius + LABEL_GAP,
                center.y() - height / 2,
                width,
                height);
+
+    if (hasHighlight()) {
+        rect.moveRight(center.x() - radius - LABEL_GAP);
+        if (rect.left() < 0) {
+            // Above the rectangle's top edge, right of the bubble
+            rect.moveTopLeft(QPoint(center.x() + radius + LABEL_GAP,
+                                    center.y() - height - LABEL_GAP));
+        }
+        if (rect.top() < 0) {
+            rect.moveTopLeft(highlightRect().bottomLeft() +
+                             QPoint(0, LABEL_GAP + qCeil(strokeWidth())));
+        }
+        return rect;
+    }
+
+    if (hasPointer() && points().second.x() >= center.x()) {
+        rect.moveRight(center.x() - radius - LABEL_GAP);
+    }
     if (areaWidth > 0 && rect.right() >= areaWidth) {
         rect.moveRight(center.x() - radius - LABEL_GAP);
     }
+    if (rect.left() < 0) {
+        rect.moveLeft(center.x() + radius + LABEL_GAP);
+    }
     return rect;
+}
+
+int CircleCountTool::bubbleRadius() const
+{
+    return size() + THICKNESS_OFFSET;
+}
+
+bool CircleCountTool::hasPointer() const
+{
+    return m_style == CounterStyle::Line &&
+           QLineF(points().first, points().second).length() >
+             bubbleRadius() + PADDING_VALUE;
+}
+
+bool CircleCountTool::hasHighlight() const
+{
+    const QPoint diagonal = points().second - points().first;
+    return m_style == CounterStyle::Highlight &&
+           qAbs(diagonal.x()) > HIGHLIGHT_MIN_SIDE &&
+           qAbs(diagonal.y()) > HIGHLIGHT_MIN_SIDE;
+}
+
+QRect CircleCountTool::highlightRect() const
+{
+    return QRect(points().first, points().second).normalized();
+}
+
+QPoint CircleCountTool::bubbleCenter() const
+{
+    return hasHighlight() ? highlightRect().topLeft() : points().first;
+}
+
+qreal CircleCountTool::strokeWidth() const
+{
+    return qMax(2.0, bubbleRadius() / 6.0);
+}
+
+bool CircleCountTool::editAreaContains(const QPoint& pos) const
+{
+    const int radius = bubbleRadius() + PADDING_VALUE;
+    if (QLineF(bubbleCenter(), pos).length() <= radius) {
+        return true;
+    }
+    return !m_label.isEmpty() && labelRect(m_label, m_areaWidth).contains(pos);
 }
 
 void CircleCountTool::updateEditor()
@@ -362,13 +487,29 @@ void CircleCountTool::updateEditor()
     palette.setColor(QPalette::PlaceholderText, placeholder);
     m_editor->setPalette(palette);
     m_editor->setStyleSheet(
-      QStringLiteral("QLineEdit { background-color: %1; color: %2;"
+      QStringLiteral("QPlainTextEdit { background-color: %1; color: %2;"
                      " border: none; border-radius: %3px;"
-                     " padding: 0 %4px; }")
+                     " padding: %4px %5px; }")
         .arg(background.name(),
              text.name(),
              QString::number(LABEL_RADIUS),
-             QString::number(LABEL_PADDING_X - 1)));
+             QString::number(LABEL_PADDING_Y),
+             QString::number(LABEL_PADDING_X)));
+}
+
+void CircleCountTool::setEditMode(bool b)
+{
+    if (b) {
+        m_labelBeforeEdit = m_label;
+    }
+    AbstractTwoPointTool::setEditMode(b);
+}
+
+// The capture asks right after leaving edit mode, so editMode() can't tell a
+// reopened counter from a new one
+bool CircleCountTool::isChanged()
+{
+    return !m_labelBeforeEdit.has_value() || m_label != *m_labelBeforeEdit;
 }
 
 void CircleCountTool::onColorChanged(const QColor& c)
@@ -386,4 +527,37 @@ void CircleCountTool::onSizeChanged(int size)
 void CircleCountTool::pressed(CaptureContext& context)
 {
     Q_UNUSED(context)
+}
+
+CircleHighlightTool::CircleHighlightTool(QObject* parent)
+  : CircleCountTool(parent, CounterStyle::Highlight)
+{}
+
+QIcon CircleHighlightTool::icon(const QColor& background, bool inEditor) const
+{
+    Q_UNUSED(inEditor)
+    return QIcon(iconPath(background) + "circlecount-highlight.svg");
+}
+
+QString CircleHighlightTool::name() const
+{
+    return QStringLiteral("Destaque numerado");
+}
+
+QString CircleHighlightTool::description() const
+{
+    return QStringLiteral(
+      "Clique: só o número. Arraste: retângulo em volta do alvo");
+}
+
+CaptureTool* CircleHighlightTool::copy(QObject* parent)
+{
+    auto* tool = new CircleHighlightTool(parent);
+    copyParams(this, tool);
+    return tool;
+}
+
+CaptureTool::Type CircleHighlightTool::type() const
+{
+    return CaptureTool::TYPE_CIRCLECOUNT_HIGHLIGHT;
 }

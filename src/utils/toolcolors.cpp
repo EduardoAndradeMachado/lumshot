@@ -15,7 +15,7 @@ const QList<CaptureTool::Type>& colorTools()
         CaptureTool::TYPE_ARROW,     CaptureTool::TYPE_SELECTION,
         CaptureTool::TYPE_RECTANGLE, CaptureTool::TYPE_CIRCLE,
         CaptureTool::TYPE_MARKER,    CaptureTool::TYPE_TEXT,
-        CaptureTool::TYPE_CIRCLECOUNT,
+        CaptureTool::TYPE_CIRCLECOUNT, CaptureTool::TYPE_CIRCLECOUNT_HIGHLIGHT,
     };
     return types;
 }

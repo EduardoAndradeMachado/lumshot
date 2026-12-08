@@ -128,6 +128,9 @@ private:
     void refreshToolColorDots();
     bool isLabelingCounter() const;
     bool startDrawObjectTool(const QPoint& pos);
+    // Index of the counter whose bubble or label is under pos, or -1
+    int counterAt(const QPoint& pos);
+    void startEditingObject(int layerIndex);
     QPointer<CaptureTool> activeToolObject();
     void initContext(bool fullscreen, const CaptureRequest& req);
     void initPanel();

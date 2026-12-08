@@ -214,6 +214,7 @@ static QMap<QString, QSharedPointer<KeySequence>> recognizedShortcuts = {
     SHORTCUT("TYPE_SIZEINCREASE"        ,                           ),
     SHORTCUT("TYPE_SIZEDECREASE"        ,                           ),
     SHORTCUT("TYPE_CIRCLECOUNT"         ,                           ),
+    SHORTCUT("TYPE_CIRCLECOUNT_HIGHLIGHT",                          ),
     SHORTCUT("TYPE_CLOSE_ACTIVE_PIN_WINDOW"      ,   "Ctrl+Q"                ),
 };
 // clang-format on
@@ -400,7 +401,7 @@ void ConfigHandler::setToolSize(CaptureTool::Type toolType, int size)
         setDrawMarkerSize(size);
     } else if (toolType == CaptureTool::TYPE_PIXELATE) {
         setDrawPixelateSize(size);
-    } else if (toolType == CaptureTool::TYPE_CIRCLECOUNT) {
+    } else if (CaptureTool::isCounterType(toolType)) {
         setDrawCircleCounterSize(size);
     } else {
         // All other tools are sharing the same size. CaptureTool::NONE lands
@@ -420,7 +421,7 @@ int ConfigHandler::toolSize(CaptureTool::Type toolType)
         return drawMarkerSize();
     } else if (toolType == CaptureTool::TYPE_PIXELATE) {
         return drawPixelateSize();
-    } else if (toolType == CaptureTool::TYPE_CIRCLECOUNT) {
+    } else if (CaptureTool::isCounterType(toolType)) {
         return drawCircleCounterSize();
     } else {
         // All other tools are sharing the same size
