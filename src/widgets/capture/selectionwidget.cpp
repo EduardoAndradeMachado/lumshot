@@ -177,6 +177,7 @@ void SelectionWidget::parentMousePressEvent(QMouseEvent* e)
 
     m_dragStartPos = e->pos();
     m_activeSide = getMouseSide(e->pos());
+    m_cursorToEdge = cursorToEdge(e->pos(), m_activeSide);
     if ((float)geometry().height() > 0) {
         m_aspectRatio = (float)geometry().width() / (float)geometry().height();
     }
@@ -184,8 +185,8 @@ void SelectionWidget::parentMousePressEvent(QMouseEvent* e)
 
 void SelectionWidget::parentMouseReleaseEvent(QMouseEvent* e)
 {
-    // released outside of the selection area
-    if (!getMouseSide(e->pos())) {
+    // A click outside dismisses the selection; a drag may end off the edge
+    if (!m_activeSide && !getMouseSide(e->pos())) {
         hide();
     }
 
@@ -212,10 +213,11 @@ void SelectionWidget::parentMouseMoveEvent(QMouseEvent* e)
     if (!isVisible() || !mouseSide) {
         show();
         m_activeSide = TOPLEFT_SIDE;
+        m_cursorToEdge = QPoint();
         pos = m_dragStartPos;
         setGeometry({ pos, pos });
     } else {
-        pos = e->pos();
+        pos = e->pos() + m_cursorToEdge;
     }
 
     auto geom = geometry();
@@ -495,6 +497,25 @@ void SelectionWidget::symResizeUp()
 void SelectionWidget::symResizeDown()
 {
     setGeometryByKeyboard(geometry().adjusted(0, 1, 0, -1));
+}
+
+// The grab area is wider than the border, so the edge keeps its distance to the
+// cursor while dragged instead of jumping to it on the first mouse move
+QPoint SelectionWidget::cursorToEdge(const QPoint& cursor, SideType side) const
+{
+    const QRect geom = geometry();
+    QPoint offset;
+    if (side & LEFT_SIDE) {
+        offset.setX(geom.left() - cursor.x());
+    } else if (side & RIGHT_SIDE) {
+        offset.setX(geom.right() - cursor.x());
+    }
+    if (side & TOP_SIDE) {
+        offset.setY(geom.top() - cursor.y());
+    } else if (side & BOTTOM_SIDE) {
+        offset.setY(geom.bottom() - cursor.y());
+    }
+    return offset;
 }
 
 void SelectionWidget::updateAreas()

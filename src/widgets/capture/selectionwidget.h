@@ -78,6 +78,7 @@ public slots:
     void symResizeDown();
 
 private:
+    QPoint cursorToEdge(const QPoint& cursor, SideType side) const;
     void updateAreas();
     void updateCursor();
     void setGeometryByKeyboard(const QRect& r);
@@ -89,6 +90,7 @@ private:
     QPoint m_handleOffset;
 
     QPoint m_dragStartPos;
+    QPoint m_cursorToEdge;
     SideType m_activeSide;
     QCursor m_idleCentralCursor;
     bool m_ignoreMouse;
