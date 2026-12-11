@@ -156,16 +156,18 @@ QRect SelectionWidget::rect() const
 
 bool SelectionWidget::eventFilter(QObject* obj, QEvent* event)
 {
-    if (m_ignoreMouse && dynamic_cast<QMouseEvent*>(event)) {
+    if (event->type() == QEvent::MouseButtonPress ||
+        event->type() == QEvent::MouseButtonDblClick) {
+        // A press soon after a click comes as a double click, also when the
+        // mouse button bounces at the start of a drag. It is recorded even
+        // while ignored: the capture widget only decides after this filter
+        // whether the press goes to a drawn object or to the selection.
+        parentMousePressEvent(static_cast<QMouseEvent*>(event));
+    } else if (m_ignoreMouse && dynamic_cast<QMouseEvent*>(event)) {
         m_activeSide = NO_SIDE;
         unsetCursor();
     } else if (event->type() == QEvent::MouseButtonRelease) {
         parentMouseReleaseEvent(static_cast<QMouseEvent*>(event));
-    } else if (event->type() == QEvent::MouseButtonPress ||
-               event->type() == QEvent::MouseButtonDblClick) {
-        // A press soon after a click comes as a double click, also when the
-        // mouse button bounces at the start of a drag
-        parentMousePressEvent(static_cast<QMouseEvent*>(event));
     } else if (event->type() == QEvent::MouseMove) {
         parentMouseMoveEvent(static_cast<QMouseEvent*>(event));
     }
@@ -210,9 +212,6 @@ void SelectionWidget::parentMouseMoveEvent(QMouseEvent* e)
     }
 
     SideType mouseSide = m_activeSide;
-    if (!m_activeSide) {
-        mouseSide = getMouseSide(e->pos());
-    }
 
     QPoint pos;
 
