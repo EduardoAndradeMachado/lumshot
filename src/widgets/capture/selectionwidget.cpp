@@ -181,6 +181,9 @@ void SelectionWidget::parentMousePressEvent(QMouseEvent* e)
     m_dragStartPos = e->pos();
     m_activeSide = getMouseSide(e->pos());
     m_cursorToEdge = cursorToEdge(e->pos(), m_activeSide);
+    // Read at the press only: a Ctrl+C started before the button is released
+    // must not reshape the selection
+    m_pressModifiers = e->modifiers();
     if ((float)geometry().height() > 0) {
         m_aspectRatio = (float)geometry().width() / (float)geometry().height();
     }
@@ -217,6 +220,8 @@ void SelectionWidget::parentMouseMoveEvent(QMouseEvent* e)
         show();
         m_activeSide = TOPLEFT_SIDE;
         m_cursorToEdge = QPoint();
+        // A new selection has no aspect ratio to keep
+        m_pressModifiers &= ~Qt::ControlModifier;
         pos = m_dragStartPos;
         setGeometry({ pos, pos });
     } else {
@@ -224,8 +229,8 @@ void SelectionWidget::parentMouseMoveEvent(QMouseEvent* e)
     }
 
     auto geom = geometry();
-    bool symmetryMod = qApp->keyboardModifiers() & Qt::ShiftModifier;
-    bool preserveAspect = qApp->keyboardModifiers() & Qt::ControlModifier;
+    bool symmetryMod = m_pressModifiers & Qt::ShiftModifier;
+    bool preserveAspect = m_pressModifiers & Qt::ControlModifier;
 
     QPoint newTopLeft = geom.topLeft(), newBottomRight = geom.bottomRight();
     int oldLeft = newTopLeft.rx(), oldRight = newBottomRight.rx(),

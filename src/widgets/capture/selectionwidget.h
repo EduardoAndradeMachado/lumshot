@@ -91,6 +91,7 @@ private:
 
     QPoint m_dragStartPos;
     QPoint m_cursorToEdge;
+    Qt::KeyboardModifiers m_pressModifiers;
     SideType m_activeSide;
     QCursor m_idleCentralCursor;
     bool m_ignoreMouse;
