@@ -161,7 +161,10 @@ bool SelectionWidget::eventFilter(QObject* obj, QEvent* event)
         unsetCursor();
     } else if (event->type() == QEvent::MouseButtonRelease) {
         parentMouseReleaseEvent(static_cast<QMouseEvent*>(event));
-    } else if (event->type() == QEvent::MouseButtonPress) {
+    } else if (event->type() == QEvent::MouseButtonPress ||
+               event->type() == QEvent::MouseButtonDblClick) {
+        // A press soon after a click comes as a double click, also when the
+        // mouse button bounces at the start of a drag
         parentMousePressEvent(static_cast<QMouseEvent*>(event));
     } else if (event->type() == QEvent::MouseMove) {
         parentMouseMoveEvent(static_cast<QMouseEvent*>(event));
